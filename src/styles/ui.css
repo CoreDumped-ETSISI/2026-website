@@ -197,6 +197,7 @@
 .window-bar {
     display: flex;
     align-items: center;
+    flex-shrink: 0;
     gap: 0.4rem;
     padding: 0.7rem 0.9rem;
     border-bottom: 1px solid var(--border);
@@ -205,7 +206,12 @@
     font-size: 0.72rem;
 }
 
+.window-bar--has-action {
+    padding: 0.45rem 0.55rem 0.45rem 0.9rem;
+}
+
 .window-bar i {
+    flex-shrink: 0;
     width: 0.55rem;
     height: 0.55rem;
     border-radius: 50%;
@@ -216,6 +222,10 @@
 
 .window-bar span {
     margin-left: auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 /* Contenido de texto dentro de una ventana */

@@ -6,12 +6,16 @@
 //   hoverable -> se levanta al pasar el ratón (o su .feature)
 //
 //   <Window title="colabora.sh" className="compact">...</Window>
-function Window({ title, className = "", children, ...props }) {
+function Window({ title, action, className = "", children, ...props }) {
     return (
         <div className={`window ${className}`.trim()} {...props}>
-            <div className="window-bar" aria-hidden="true">
-                <i /><i /><i />
-                <span>{title}</span>
+            <div
+                className={`window-bar${action ? " window-bar--has-action" : ""}`}
+                aria-hidden={action ? undefined : true}
+            >
+                <i aria-hidden="true" /><i aria-hidden="true" /><i aria-hidden="true" />
+                <span aria-hidden={action ? true : undefined}>{title}</span>
+                {action}
             </div>
             {children}
         </div>

@@ -19,9 +19,13 @@ import {
   matchesCatalogView,
 } from "../../components/Cards/Proyectos/projectMeta";
 import catalogData from "../../data/projects.json";
-import { SAMPLE_PROJECTS } from "../../data/projects.sample";
 import { msg, T, useLang } from "../../i18n/lang";
 import "./Tablon.css";
+
+const sampleModules = import.meta.env.DEV
+  ? import.meta.glob("../../data/projects.sample.js", { eager: true })
+  : {};
+const SAMPLE_PROJECTS = Object.values(sampleModules)[0]?.SAMPLE_PROJECTS ?? [];
 
 const VIEW_TABS = [
   { id: "all", label: msg("Todos") },

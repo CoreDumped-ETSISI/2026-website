@@ -135,7 +135,19 @@ function ProyectoModal({ project, opened, onClose }) {
         body: { padding: 0 },
       }}
     >
-      <Window title={windowTitle}>
+      <Window
+        title={windowTitle}
+        action={
+          <button
+            type="button"
+            className="project-modal-close"
+            onClick={onClose}
+            aria-label={t("Cerrar")}
+          >
+            <IconX size={16} stroke={1.5} aria-hidden="true" />
+          </button>
+        }
+      >
         <div className="window-content project-modal-scroll">
           <div className="project-modal-header">
             <div className="project-modal-heading">
@@ -173,15 +185,6 @@ function ProyectoModal({ project, opened, onClose }) {
               </div>
               <h2 className="project-modal-title">{project.title}</h2>
             </div>
-
-            <button
-              type="button"
-              className="project-modal-close"
-              onClick={onClose}
-              aria-label={t("Cerrar")}
-            >
-              <IconX size={16} stroke={1.5} aria-hidden="true" />
-            </button>
           </div>
 
           {returnDateText && (

@@ -19,6 +19,7 @@ import {
   matchesCatalogView,
 } from "../../components/Cards/Proyectos/projectMeta";
 import catalogData from "../../data/projects.json";
+import { SAMPLE_PROJECTS } from "../../data/projects.sample";
 import { msg, T, useLang } from "../../i18n/lang";
 import "./Tablon.css";
 
@@ -47,7 +48,8 @@ function formatSyncDate(isoString, lang) {
 
 function Tablon() {
   const { lang, t } = useLang();
-  const activeItems = catalogData?.items ?? [];
+  const realItems = catalogData?.items ?? [];
+  const activeItems = realItems.length > 0 ? realItems : SAMPLE_PROJECTS;
 
   const [activeView, setActiveView] = useState("all");
   const [search, setSearch] = useState("");

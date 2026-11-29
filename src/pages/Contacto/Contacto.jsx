@@ -64,7 +64,7 @@ const contacts = [
 const ubicacion = [
     { tipo: "cmd", texto: "cat ubicacion.txt" },
     { tipo: "out", texto: "ETSISI · Campus Sur UPM" },
-    { tipo: "out", texto: msg("Clase: 15043 (bajando las escaleras desde la Rotonda a mano izquierda)") },
+    { tipo: "out", texto: msg("Sala: 15043 (bajando las escaleras desde la Rotonda a mano izquierda)") },
     { tipo: "out", texto: msg("Horario: por confirmar") },
 ];
 

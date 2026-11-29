@@ -26,3 +26,6 @@ pnpm-workspace.yaml
 .idea/
 .DS_Store
 Thumbs.db
+
+# Local sample projects for Tablón (dev-only)
+src/data/projects.sample.js

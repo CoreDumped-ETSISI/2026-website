@@ -5,6 +5,7 @@ import {
   IconCalendar,
 } from "@tabler/icons-react";
 import { useLang } from "../../../i18n/lang";
+import { getProjectTeamMembers } from "../../../utils/projectTeam";
 import {
   formatReturnDate,
   getAreaLabel,
@@ -34,9 +35,9 @@ function Proyecto({ project, onSelect }) {
 
   const visibleTechs = (project.technologies ?? []).slice(0, 5);
   const extraTechCount = Math.max(0, (project.technologies?.length ?? 0) - visibleTechs.length);
-  const assignees = project.assignees ?? [];
-  const visibleAssignees = assignees.slice(0, 3);
-  const extraAssignees = Math.max(0, assignees.length - visibleAssignees.length);
+  const teamMembers = getProjectTeamMembers(project);
+  const visibleMembers = teamMembers.slice(0, 3);
+  const extraMembers = Math.max(0, teamMembers.length - visibleMembers.length);
 
   const handleKeyDown = (event) => {
     if (event.key === "Enter" || event.key === " ") {
@@ -121,9 +122,9 @@ function Proyecto({ project, onSelect }) {
 
       <div className="project-card-footer">
         <div className="project-team-block">
-          {assignees.length > 0 && (
+          {teamMembers.length > 0 && (
             <Avatar.Group spacing={6}>
-              {visibleAssignees.map((user) => (
+              {visibleMembers.map((user) => (
                 <Tooltip key={user.login} label={`@${user.login}`} withArrow>
                   <Avatar
                     src={user.avatarUrl}
@@ -133,10 +134,18 @@ function Proyecto({ project, onSelect }) {
                   />
                 </Tooltip>
               ))}
-              {extraAssignees > 0 && (
-                <Avatar size={24} radius="xl">
-                  +{extraAssignees}
-                </Avatar>
+              {extraMembers > 0 && (
+                <Tooltip
+                  label={teamMembers
+                    .slice(3)
+                    .map((user) => `@${user.login}`)
+                    .join(", ")}
+                  withArrow
+                >
+                  <Avatar size={24} radius="xl">
+                    +{extraMembers}
+                  </Avatar>
+                </Tooltip>
               )}
             </Avatar.Group>
           )}

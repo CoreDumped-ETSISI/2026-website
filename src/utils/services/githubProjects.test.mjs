@@ -7,6 +7,7 @@ import {
   normalizeProjectCatalog,
   parseIssueProposalBody,
 } from "./githubProjects.js";
+import { getProjectTeamMembers, parseTeamHandles } from "../projectTeam.js";
 
 const MULTI_SELECT_EXTENSION = `
   extend enum ProjectV2FieldType {
@@ -322,4 +323,47 @@ test("normalizeProjectCatalog maps custom fields, ignores catalog repo as code r
   assert.equal(item.labels.length, 2);
   assert.equal(item.details.description, "Rover autónomo.");
   assert.equal(normalized.project.fields[1].options.length, 2);
+});
+
+test("parseTeamHandles supports spaces, commas, bullets, and deduplicates case-insensitively", () => {
+  assert.deepEqual(
+    parseTeamHandles("@adriansantor @kareiku @Hacking-jack @nicowooow"),
+    ["@adriansantor", "@kareiku", "@Hacking-jack", "@nicowooow"]
+  );
+
+  assert.deepEqual(
+    parseTeamHandles("@alice, @bob, @Alice, carol; @BOB."),
+    ["@alice", "@bob", "@carol"]
+  );
+
+  assert.deepEqual(
+    parseTeamHandles("- @alice\n* @bob @carol\n- @ALICE"),
+    ["@alice", "@bob", "@carol"]
+  );
+});
+
+test("getProjectTeamMembers merges assignees and ### Team handles without duplicates", () => {
+  const members = getProjectTeamMembers({
+    assignees: [
+      {
+        login: "adriansantor",
+        name: "Adrián",
+        avatarUrl: "https://avatars.githubusercontent.com/u/155472758?v=4",
+        url: "https://github.com/adriansantor",
+      },
+    ],
+    teamHandles: ["@AdrianSantor @kareiku, @Hacking-jack @nicowooow", "@kareiku"],
+  });
+
+  assert.deepEqual(
+    members.map((m) => m.login),
+    ["adriansantor", "kareiku", "Hacking-jack", "nicowooow"]
+  );
+  assert.equal(members[0].name, "Adrián");
+  assert.equal(
+    members[0].avatarUrl,
+    "https://avatars.githubusercontent.com/u/155472758?v=4"
+  );
+  assert.equal(members[1].url, "https://github.com/kareiku");
+  assert.equal(members[1].avatarUrl, "https://github.com/kareiku.png?size=64");
 });

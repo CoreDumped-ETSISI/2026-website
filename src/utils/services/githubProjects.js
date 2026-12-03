@@ -1,5 +1,6 @@
 import { Octokit } from "@octokit/core";
 import { paginateGraphQL } from "@octokit/plugin-paginate-graphql";
+import { parseTeamHandles } from "../projectTeam.js";
 
 export const DEFAULT_GITHUB_ORG = "CoreDumped-ETSISI";
 export const DEFAULT_PROJECT_NUMBER = 11;
@@ -362,11 +363,7 @@ function splitList(raw) {
 }
 
 function parseHandles(raw) {
-  if (!raw) return [];
-  return splitList(raw)
-    .map((token) => token.replace(/^@+/, "").trim())
-    .filter(Boolean)
-    .map((login) => `@${login}`);
+  return parseTeamHandles(raw);
 }
 
 function normalizeAreaName(area) {

@@ -6,6 +6,7 @@ import {
   IconX,
 } from "@tabler/icons-react";
 import { useLang } from "../../../i18n/lang";
+import { getProjectTeamMembers } from "../../../utils/projectTeam";
 import Window from "../../ui/Window";
 import {
   formatReturnDate,
@@ -19,14 +20,6 @@ import "./Proyecto.css";
 function cleanModalText(raw) {
   if (!raw) return "";
   return String(raw).replace(/\r\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
-}
-
-function parseTeamHandles(teamHandles) {
-  if (!Array.isArray(teamHandles)) return [];
-  return teamHandles
-    .flatMap((entry) => String(entry).split(/[\s,]+/))
-    .map((token) => token.replace(/^@+/, "").trim())
-    .filter(Boolean);
 }
 
 function renderLeadLink(lead) {
@@ -67,51 +60,30 @@ function ProyectoModal({ project, opened, onClose }) {
     project.level ? t(getLevelLabel(project.level)) : null,
   ].filter(Boolean);
 
-  const parsedHandles = parseTeamHandles(project.teamHandles);
+  const teamMembers = getProjectTeamMembers(project);
 
-  const teamSummary = (() => {
-    const assignees = project.assignees ?? [];
-    if (assignees.length > 0) {
-      return (
-        <Group gap="xs" wrap="wrap">
-          {assignees.map((user) => (
-            <a
-              key={user.login}
-              href={user.url || `https://github.com/${user.login}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="project-member-link"
-            >
-              <Avatar
-                src={user.avatarUrl}
-                alt={user.name || user.login}
-                size={20}
-                radius="xl"
-              />
-              <span>@{user.login}</span>
-            </a>
-          ))}
-        </Group>
-      );
-    }
-    if (parsedHandles.length > 0) {
-      return (
-        <Group gap="sm" wrap="wrap">
-          {parsedHandles.map((handle) => (
-            <a
-              key={handle}
-              href={`https://github.com/${handle}`}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              @{handle} <span aria-hidden="true">↗</span>
-            </a>
-          ))}
-        </Group>
-      );
-    }
-    return null;
-  })();
+  const teamSummary =
+    teamMembers.length > 0 ? (
+      <Group gap="xs" wrap="wrap">
+        {teamMembers.map((user) => (
+          <a
+            key={user.login}
+            href={user.url || `https://github.com/${user.login}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="project-member-link"
+          >
+            <Avatar
+              src={user.avatarUrl}
+              alt={user.name || user.login}
+              size={20}
+              radius="xl"
+            />
+            <span>@{user.login}</span>
+          </a>
+        ))}
+      </Group>
+    ) : null;
 
   const windowTitle = project.number ? `project-${project.number}.md` : "project-card.md";
 

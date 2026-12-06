@@ -1,3 +1,81 @@
+[data-status="active"] {
+  --project-status-color: var(--accent);
+  --project-status-link-hover: var(--accent-hover);
+  --project-status-bg: var(--accent);
+  --project-status-bg-hover: var(--accent-hover);
+  --project-status-contrast: var(--accent-contrast);
+  --project-status-border: transparent;
+}
+
+[data-status="proposal"] {
+  --project-status-color: var(--text);
+  --project-status-link-hover: #ffffff;
+  --project-status-bg: var(--text);
+  --project-status-bg-hover: #dcded9;
+  --project-status-contrast: #0f1011;
+  --project-status-border: transparent;
+}
+
+:root[data-mantine-color-scheme="light"] [data-status="proposal"] {
+  --project-status-color: var(--text);
+  --project-status-link-hover: #2c3230;
+  --project-status-bg: #ffffff;
+  --project-status-bg-hover: #f6f8fa;
+  --project-status-contrast: #111312;
+  --project-status-border: #b8bdb6;
+}
+
+[data-status="paused"] {
+  --project-status-color: #f59e0b;
+  --project-status-link-hover: #fbbf24;
+  --project-status-bg: #f59e0b;
+  --project-status-bg-hover: #fbbf24;
+  --project-status-contrast: #0f1011;
+  --project-status-border: transparent;
+}
+
+:root[data-mantine-color-scheme="light"] [data-status="paused"] {
+  --project-status-color: #b45309;
+  --project-status-link-hover: #92400e;
+  --project-status-bg: #b45309;
+  --project-status-bg-hover: #92400e;
+  --project-status-contrast: #ffffff;
+}
+
+[data-status="completed"] {
+  --project-status-color: #4cc38a;
+  --project-status-link-hover: #6ee7b7;
+  --project-status-bg: #4cc38a;
+  --project-status-bg-hover: #6ee7b7;
+  --project-status-contrast: #0f1011;
+  --project-status-border: transparent;
+}
+
+:root[data-mantine-color-scheme="light"] [data-status="completed"] {
+  --project-status-color: #15803d;
+  --project-status-link-hover: #166534;
+  --project-status-bg: #15803d;
+  --project-status-bg-hover: #166534;
+  --project-status-contrast: #ffffff;
+}
+
+[data-status="archived"] {
+  --project-status-color: #9aa39a;
+  --project-status-link-hover: #c2c9c2;
+  --project-status-bg: #9aa39a;
+  --project-status-bg-hover: #b4bcb4;
+  --project-status-contrast: #0f1011;
+  --project-status-border: transparent;
+}
+
+:root[data-mantine-color-scheme="light"] [data-status="archived"] {
+  --project-status-color: #5a625a;
+  --project-status-link-hover: #2f352f;
+  --project-status-bg: #5a625a;
+  --project-status-bg-hover: #434a43;
+  --project-status-contrast: #ffffff;
+}
+
 .project-card {
   --project-ease: cubic-bezier(0.22, 1, 0.36, 1);
   position: relative;
@@ -17,7 +95,7 @@
 }
 
 .project-card:hover {
-  border-color: color-mix(in srgb, var(--accent) 50%, var(--border));
+  border-color: color-mix(in srgb, var(--project-status-color, var(--accent)) 50%, var(--border));
   transform: translateY(-2px);
 }
 
@@ -26,7 +104,7 @@
 }
 
 .project-card:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--project-status-color, var(--accent));
   outline-offset: 2px;
 }
 

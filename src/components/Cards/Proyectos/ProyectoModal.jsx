@@ -1,6 +1,5 @@
 import { Avatar, Group, Modal } from "@mantine/core";
 import {
-  IconArrowUpRight,
   IconBrandGithub,
   IconCalendar,
   IconX,
@@ -275,7 +274,6 @@ function ProyectoModal({ project, opened, onClose }) {
               rel="noopener noreferrer"
             >
               <span>{t("Ver ficha en GitHub")}</span>
-              <IconArrowUpRight size={16} stroke={1.5} aria-hidden="true" />
             </a>
 
             {project.repoUrl && (

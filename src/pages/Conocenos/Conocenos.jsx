@@ -114,16 +114,14 @@ function Galeria({ images }) {
     );
 }
 
-function Seccion({ numero, index, title, text, items, cta, images, from, reverse }) {
+function Seccion({ index, title, text, items, cta, images, from, reverse }) {
     const t = useT();
     return (
         <section className={`${styles.section} ${reverse ? styles.reverse : ""}`}>
             <Reveal from={from} style={{ width: "100%" }}>
                 <div className={styles.sectionInner}>
                     <div className={`feature-info ${styles.text}`}>
-                        <span className="eyebrow">
-                            {String(numero).padStart(2, "0")} — {t(index)}
-                        </span>
+                        <span className="eyebrow">{t(index)}</span>
                         <h2 className="feature-title">{t(title)}</h2>
                         <p className="lead">{t(text)}</p>
                         <ul className="detail-list">
@@ -153,7 +151,7 @@ function Conocenos() {
         <Container size="xl" py="xl" pb={120} className={styles.page}>
             <TerminalTypingTitle><T>Conócenos</T></TerminalTypingTitle>
             {SECCIONES.map((s, i) => (
-                <Seccion key={s.title} {...s} numero={i + 1} reverse={i % 2 === 1} />
+                <Seccion key={s.title} {...s} reverse={i % 2 === 1} />
             ))}
         </Container>
     );

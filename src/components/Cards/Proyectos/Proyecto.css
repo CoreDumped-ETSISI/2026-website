@@ -326,12 +326,12 @@
 }
 
 .project-card-link:hover {
-  background: var(--surface-2);
-  color: var(--accent);
+  background: color-mix(in srgb, var(--project-status-link-hover, var(--accent-hover)) 14%, var(--surface-2));
+  color: var(--project-status-link-hover, var(--accent-hover));
 }
 
 .project-card-link:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--project-status-color, var(--accent));
   outline-offset: 2px;
 }
 

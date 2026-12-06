@@ -26,7 +26,7 @@ function renderLeadLink(lead) {
   const handles = parseTeamHandles(lead);
   if (handles.length === 0) return <span>{lead}</span>;
   return (
-    <Group gap="xs" wrap="wrap">
+    <Group component="span" gap="xs" wrap="wrap">
       {handles.map((handle) => {
         const clean = handle.slice(1);
         return (

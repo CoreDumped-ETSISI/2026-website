@@ -6,7 +6,7 @@ import {
   IconX,
 } from "@tabler/icons-react";
 import { useLang } from "../../../i18n/lang";
-import { getProjectTeamMembers } from "../../../utils/projectTeam";
+import { getProjectTeamMembers, parseTeamHandles } from "../../../utils/projectTeam";
 import Window from "../../ui/Window";
 import {
   formatReturnDate,
@@ -24,16 +24,24 @@ function cleanModalText(raw) {
 
 function renderLeadLink(lead) {
   if (!lead) return null;
-  const clean = lead.replace(/^@+/, "").trim();
-  if (!clean || /\s/.test(clean)) return <span>{lead}</span>;
+  const handles = parseTeamHandles(lead);
+  if (handles.length === 0) return <span>{lead}</span>;
   return (
-    <a
-      href={`https://github.com/${clean}`}
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      @{clean} <span aria-hidden="true">↗</span>
-    </a>
+    <Group gap="xs" wrap="wrap">
+      {handles.map((handle) => {
+        const clean = handle.slice(1);
+        return (
+          <a
+            key={clean}
+            href={`https://github.com/${clean}`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            @{clean} <span aria-hidden="true">↗</span>
+          </a>
+        );
+      })}
+    </Group>
   );
 }
 
@@ -109,6 +117,8 @@ function ProyectoModal({ project, opened, onClose }) {
     >
       <Window
         title={windowTitle}
+        className="project-modal"
+        data-status={statusMeta.variant}
         action={
           <button
             type="button"

@@ -44,7 +44,7 @@ const SECCIONES = [
         text: msg("Nos reunimos de forma regular. Pásate, conoce al grupo y colabora con nosotros en lo que más te guste."),
         items: [
             { titulo: msg("Dónde"), texto: "ETSISI · Campus Sur UPM" },
-            { titulo: msg("Cuándo"), texto: msg("Horario por confirmar") }, // TODO
+            { titulo: msg("Cuándo"), texto: msg("¡Cuando quieras! Casi siempre hay alguien en la sala") },
             { titulo: msg("Cómo"), texto: msg("Escríbenos o pásate directamente.") },
         ],
         from: "bottom",

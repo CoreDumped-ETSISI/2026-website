@@ -278,7 +278,7 @@ function ProyectoModal({ project, opened, onClose }) {
 
             {project.repoUrl && (
               <a
-                className="project-cta-secondary"
+                className="project-cta-secondary project-cta-github"
                 href={project.repoUrl}
                 target="_blank"
                 rel="noopener noreferrer"

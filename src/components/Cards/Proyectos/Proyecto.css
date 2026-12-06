@@ -532,6 +532,35 @@
   color: var(--accent);
 }
 
+.project-cta-github {
+  border-color: #30363d;
+  background: #0d1117;
+  color: #ffffff;
+}
+
+.project-cta-github:hover {
+  border-color: #f0f6fc;
+  background: #1f242c;
+  color: #ffffff;
+}
+
+:root[data-mantine-color-scheme="light"] .project-cta-github {
+  border-color: #1b1f24;
+  background: #1b1f24;
+  color: #ffffff;
+}
+
+:root[data-mantine-color-scheme="light"] .project-cta-github:hover {
+  border-color: #2c333a;
+  background: #2c333a;
+  color: #ffffff;
+}
+
+.project-cta-github:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
 .project-cta-primary:active,
 .project-cta-secondary:active {
   transform: scale(0.98);

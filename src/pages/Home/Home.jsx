@@ -1,13 +1,41 @@
 import { Button, Container, Stack } from "@mantine/core";
 import TerminalTypingText from "../../components/Animaciones/TerminalTypingTitle";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { T } from "../../i18n/lang";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 
 function Home() {
     const [typingDone, setTypingDone] = useState(false);
-    return (<div id="home-page">
+    const [leaving, setLeaving] = useState(false);
+    const timerRef = useRef(null);
+    const navigate = useNavigate();
+
+    useEffect(() => () => clearTimeout(timerRef.current), []);
+
+    const handleConocenosClick = (event) => {
+        if (
+            event.defaultPrevented ||
+            event.button !== 0 ||
+            event.metaKey ||
+            event.ctrlKey ||
+            event.shiftKey ||
+            event.altKey
+        ) {
+            return;
+        }
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            return;
+        }
+        event.preventDefault();
+        if (leaving) return;
+        setLeaving(true);
+        timerRef.current = setTimeout(() => {
+            navigate("/conocenos");
+        }, 260);
+    };
+
+    return (<div id="home-page" className={leaving ? "home-leaving" : undefined}>
         <Container size="lg" py="xl" mih="calc(100dvh - 70px)"
             style={{
                 display: "flex",
@@ -37,6 +65,7 @@ function Home() {
                     radius="md"
                     component={Link}
                     to="/conocenos"
+                    onClick={handleConocenosClick}
                     className={`fade-up ${typingDone ? "fade-up--visible" : ""}`}
                     aria-hidden={!typingDone}
                     tabIndex={typingDone ? 0 : -1}

@@ -1,5 +1,17 @@
 .page {
     overflow-x: clip;
+    animation: conocenosEnter 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes conocenosEnter {
+    from {
+        opacity: 0;
+        transform: translateY(16px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 .section {
@@ -92,6 +104,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .page { animation: none; }
     .item img { transition: none; }
     .item:hover img,
     .item:focus-visible img { transform: none; }

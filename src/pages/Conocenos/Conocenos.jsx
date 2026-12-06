@@ -1,6 +1,5 @@
 import { Container, Modal, UnstyledButton } from "@mantine/core";
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import Reveal from "../../components/Animaciones/Reveal";
 import TerminalTypingTitle from "../../components/Animaciones/TerminalTypingTitle";
 import { msg, T, useT } from "../../i18n/lang";
@@ -36,7 +35,6 @@ const SECCIONES = [
             { titulo: msg("Diseño 3D"), texto: msg("Modelamos e imprimimos piezas reales.") },
             { titulo: msg("Eventos"), texto: msg("Charlas, competiciones y quedadas.") },
         ],
-        cta: { to: "/departamentos", label: msg("Ver departamentos") },
         from: "left",
         images: [cartelDimension, tallerC, tallerPython, bajoLluvia, codeboost],
     },
@@ -46,10 +44,9 @@ const SECCIONES = [
         text: msg("Nos reunimos de forma regular. Pásate, conoce al grupo y colabora con nosotros en lo que más te guste."),
         items: [
             { titulo: msg("Dónde"), texto: "ETSISI · Campus Sur UPM" },
-            { titulo: msg("Cuándo"), texto: msg("Horario por confirmar") }, // TODO
+            { titulo: msg("Cuándo"), texto: msg("¡Cuando quieras! Casi siempre hay alguien en la sala") },
             { titulo: msg("Cómo"), texto: msg("Escríbenos o pásate directamente.") },
         ],
-        cta: { to: "/contacto", label: msg("Contacta con nosotros") },
         from: "bottom",
         images: [todosSala, codeboost, bajoLluvia, tallerC],
     },
@@ -114,16 +111,14 @@ function Galeria({ images }) {
     );
 }
 
-function Seccion({ numero, index, title, text, items, cta, images, from, reverse }) {
+function Seccion({ index, title, text, items, images, from, reverse }) {
     const t = useT();
     return (
         <section className={`${styles.section} ${reverse ? styles.reverse : ""}`}>
             <Reveal from={from} style={{ width: "100%" }}>
                 <div className={styles.sectionInner}>
                     <div className={`feature-info ${styles.text}`}>
-                        <span className="eyebrow">
-                            {String(numero).padStart(2, "0")} — {t(index)}
-                        </span>
+                        <span className="eyebrow">{t(index)}</span>
                         <h2 className="feature-title">{t(title)}</h2>
                         <p className="lead">{t(text)}</p>
                         <ul className="detail-list">
@@ -134,11 +129,6 @@ function Seccion({ numero, index, title, text, items, cta, images, from, reverse
                                 </li>
                             ))}
                         </ul>
-                        {cta && (
-                            <Link className="arrow-link" to={cta.to}>
-                                {t(cta.label)} <span aria-hidden="true">→</span>
-                            </Link>
-                        )}
                     </div>
                     <Galeria images={images} />
                 </div>
@@ -153,7 +143,7 @@ function Conocenos() {
         <Container size="xl" py="xl" pb={120} className={styles.page}>
             <TerminalTypingTitle><T>Conócenos</T></TerminalTypingTitle>
             {SECCIONES.map((s, i) => (
-                <Seccion key={s.title} {...s} numero={i + 1} reverse={i % 2 === 1} />
+                <Seccion key={s.title} {...s} reverse={i % 2 === 1} />
             ))}
         </Container>
     );

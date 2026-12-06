@@ -14,7 +14,6 @@ import ThemeToggle from "../../../common/Theme/ThemeToggle";
 
 const links = [
     { label: msg("Inicio"), path: "/" },
-    { label: msg("Conócenos"), path: "/conocenos" },
     { label: msg("Tienda"), path: "/tienda" },
     { label: msg("Tablón"), path: "/tablon" },
     { label: msg("Contacto"), path: "/contacto" }

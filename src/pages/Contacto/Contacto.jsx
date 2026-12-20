@@ -1,10 +1,12 @@
-import { Container } from "@mantine/core";
+import {Container, SimpleGrid, Title} from "@mantine/core";
 import { useState } from "react";
 import "./Contacto.css";
 import { msg, T, useT } from "../../i18n/lang";
 import TerminalTypingTitle from "../../components/Animaciones/TerminalTypingTitle";
 import Window from "../../components/ui/Window";
 import UseSvg from './../../common/Svg/UseSvg';
+import {MapContainer, Marker, Popup, TileLayer} from "react-leaflet";
+import ContactMap from "../../components/Map/MapaContacto";
 
 const SPRITE = "/svg/contacto.svg"; // en minúsculas: las URLs distinguen mayúsculas
 
@@ -66,27 +68,6 @@ const ubicacion = [
     { tipo: "out", texto: msg("Sala: 15043 (bajando las escaleras desde la Rotonda a mano izquierda)") },
 ];
 
-function CopyButton({ value }) {
-    const t = useT();
-    const [copied, setCopied] = useState(false);
-
-    const copy = async () => {
-        try {
-            await navigator.clipboard.writeText(value);
-            setCopied(true);
-            setTimeout(() => setCopied(false), 2000);
-        } catch {
-            // Sin permiso de portapapeles: el enlace sigue funcionando
-        }
-    };
-
-    return (
-        <button type="button" className="pill-button" onClick={copy}>
-            {copied ? t("Copiado ✓") : t("Copiar")}
-        </button>
-    );
-}
-
 function Contacto() {
     const t = useT();
 
@@ -97,12 +78,11 @@ function Contacto() {
 
                 <p className="lead intro">
                     <T>
-                        ¿Quieres unirte, proponer una colaboración o simplemente saludar?
-                        Escríbenos por donde te resulte más cómodo.
+                        ¿Quieres ponerte en contacto con nosótros?
                     </T>
                 </p>
 
-                <span className="eyebrow block">01 — <T>Escríbenos</T></span>
+                <span className="eyebrow block"><Title order={2}><T>Escríbenos</T></Title></span>
                 <ul className="card-grid">
                     {contacts.map(({ id, icon, label, value, href, hint, copy }) => {
                         const external = href.startsWith("http");
@@ -123,26 +103,39 @@ function Contacto() {
                                     </a>
                                     <span className="info-card-hint">{t(hint)}</span>
                                 </div>
-
-                                {copy
-                                    ? <CopyButton value={value} />
-                                    : <span className="info-card-arrow" aria-hidden="true">↗</span>}
                             </li>
                         );
                     })}
                 </ul>
 
-                <span className="eyebrow block">02 — <T>Ven a vernos</T></span>
-                <Window title="coredumped@etsisi" className="compact">
-                    <ul className="terminal-log">
-                        {ubicacion.map(({ tipo, texto }) => (
-                            <li key={texto} className={`is-${tipo}`}>
-                                <span aria-hidden="true">{tipo === "cmd" ? "$" : " "}</span>
-                                {t(texto)}
-                            </li>
-                        ))}
-                    </ul>
-                </Window>
+                <span className="eyebrow block"><Title order={2} ><T>Ven a vernos</T></Title></span>
+
+                <p className="lead intro">
+                    <T>
+                        ¿Quieres pasarte a saludar? Encuentranos aqui !!
+                    </T>
+                </p>
+
+                <SimpleGrid cols={{ base: 1, md: 2 }} spacing="lg">
+                    <Window title="coredumped@etsisi" className="compact">
+                        <ul className="terminal-log">
+                            {ubicacion.map(({ tipo, texto }) => (
+                                <li key={texto} className={`is-${tipo}`}>
+                                    <span aria-hidden="true">{tipo === "cmd" ? "$" : " "}</span>
+                                    {t(texto)}
+                                </li>
+                            ))}
+                        </ul>
+                    </Window>
+
+                    <ContactMap
+                        position={[40.390390, -3.628412]}
+                        name="CoreDumped"
+                        address="ETSISI · Campus Sur UPM, sala 15043"
+                        height={320}
+                    />
+                </SimpleGrid>
+
             </Container>
         </section>
     );

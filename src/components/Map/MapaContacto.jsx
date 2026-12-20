@@ -1,0 +1,125 @@
+
+import { useMemo } from 'react';
+import { useComputedColorScheme } from '@mantine/core';
+import {
+    MapContainer,
+    TileLayer,
+    Marker,
+    Popup
+} from 'react-leaflet';
+
+import L from 'leaflet';
+
+import {
+    IconMapPin,
+    IconExternalLink
+} from '@tabler/icons-react';
+
+import {
+    Stack,
+    Text,
+    Anchor,
+    Group
+} from '@mantine/core';
+
+import "./MapaContacto.css"
+// Marcador personalizado
+const createMarkerIcon = () => {
+    return L.divIcon({
+        className: 'custom-map-marker-wrapper',
+        html: `
+      <div class="custom-map-marker">
+        <span class="custom-map-marker-dot"></span>
+      </div>
+    `,
+        iconSize: [36, 36],
+        iconAnchor: [18, 18],
+        popupAnchor: [0, -20]
+    });
+};
+
+function ContactMap({
+                                       position = [40.390390, -3.628412],
+                                       name = 'Nuestra ubicación',
+                                       address = 'Madrid, España',
+                                       description = 'Ven a conocernos.',
+                                       zoom = 16,
+                                       height = 420
+                                   }) {
+    const colorScheme = useComputedColorScheme('light');
+
+    const markerIcon = useMemo(
+        () => createMarkerIcon(),
+        []
+    );
+
+    const isDark = colorScheme === 'dark';
+    const style = isDark ? 'dark_all' : 'light_all';
+    const tileUrl = `https://{s}.basemaps.cartocdn.com/${style}/{z}/{x}/{y}{r}.png?key=${import.meta.env.VITE_CARTO_KEY}`;
+
+
+    const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${position[0]},${position[1]}`;
+
+    return (
+        <div
+            className={`contact-map ${isDark ? 'dark' : 'light'}`}
+            style={{ height }}
+        >
+            <MapContainer
+                center={position}
+                zoom={zoom}
+                scrollWheelZoom={false}
+                zoomControl={true}
+                className="contact-map-container"
+            >
+                <TileLayer
+                    key={tileUrl}
+                    attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/">CARTO</a>'
+                    url={tileUrl}
+                    subdomains="abcd"
+                    maxZoom={20}
+                />
+
+                <Marker
+                    position={position}
+                    icon={markerIcon}
+                >
+                    <Popup>
+                        <Stack gap={6} className="contact-map-popup">
+                            <Text fw={700} size="sm">
+                                {name}
+                            </Text>
+
+                            <Group gap={5} wrap="nowrap">
+                                <IconMapPin size={15} />
+
+                                <Text size="xs">
+                                    {address}
+                                </Text>
+                            </Group>
+
+                            <Text size="xs" c="dimmed">
+                                {description}
+                            </Text>
+
+                            <Anchor
+                                href={mapsUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                size="xs"
+                            >
+                                Cómo llegar
+
+                                <IconExternalLink
+                                    size={13}
+                                    style={{ verticalAlign: 'middle', marginLeft: 4 }}
+                                />
+                            </Anchor>
+                        </Stack>
+                    </Popup>
+                </Marker>
+            </MapContainer>
+        </div>
+    );
+}
+export default ContactMap;

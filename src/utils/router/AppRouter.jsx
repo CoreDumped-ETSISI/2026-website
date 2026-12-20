@@ -12,8 +12,7 @@ export default function AppRouter() {
         <BrowserRouter>
             <Routes>
                 <Route element={<MainLayout />}>
-                    <Route index element={<Home />} />
-                    <Route path="/conocenos" element={<Conocenos />} />
+                    <Route index element={<Conocenos />} />
                     <Route path="/tienda" element={<Tienda />} />
                     <Route path="/tablon" element={<Tablon />} />
                     <Route path="/contacto" element={<Contacto />} />

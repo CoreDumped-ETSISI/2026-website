@@ -1,4 +1,4 @@
-import { Container, Modal, UnstyledButton } from "@mantine/core";
+import {Container, Modal, Stack, UnstyledButton} from "@mantine/core";
 import { useState } from "react";
 import Reveal from "../../components/Animaciones/Reveal";
 import TerminalTypingTitle from "../../components/Animaciones/TerminalTypingTitle";
@@ -11,6 +11,7 @@ import todosSala from "../../../assets/verde/todos_sala.webp";
 import cartelDimension from "../../../assets/morado/carteldimension26.webp";
 import tallerC from "../../../assets/morado/tallerC.webp";
 import tallerPython from "../../../assets/morado/tallerpython.webp";
+import TerminalTypingText from "../../components/Animaciones/TerminalTypingTitle";
 
 const SECCIONES = [
     {
@@ -44,8 +45,8 @@ const SECCIONES = [
         text: msg("Nos reunimos de forma regular. Pásate, conoce al grupo y colabora con nosotros en lo que más te guste."),
         items: [
             { titulo: msg("Dónde"), texto: "ETSISI · Campus Sur UPM" },
-            { titulo: msg("Cuándo"), texto: msg("¡Cuando quieras! Casi siempre hay alguien en la sala") },
-            { titulo: msg("Cómo"), texto: msg("Escríbenos o pásate directamente.") },
+            { titulo: msg("Cuándo"), texto: msg("Solemos estar de 9:00 a 20:00") }, // TODO
+            { titulo: msg("Cómo"), texto: msg("Pásate a conocernos.") },
         ],
         from: "bottom",
         images: [todosSala, codeboost, bajoLluvia, tallerC],
@@ -118,7 +119,6 @@ function Seccion({ index, title, text, items, images, from, reverse }) {
             <Reveal from={from} style={{ width: "100%" }}>
                 <div className={styles.sectionInner}>
                     <div className={`feature-info ${styles.text}`}>
-                        <span className="eyebrow">{t(index)}</span>
                         <h2 className="feature-title">{t(title)}</h2>
                         <p className="lead">{t(text)}</p>
                         <ul className="detail-list">
@@ -139,11 +139,22 @@ function Seccion({ index, title, text, items, images, from, reverse }) {
 
 function Conocenos() {
     const t = useT();
+    const [typingDone, setTypingDone] = useState(false);
+
     return (
         <Container size="xl" py="xl" pb={120} className={styles.page}>
-            <TerminalTypingTitle><T>Conócenos</T></TerminalTypingTitle>
-            {SECCIONES.map((s, i) => (
-                <Seccion key={s.title} {...s} reverse={i % 2 === 1} />
+
+
+                <TerminalTypingText
+                    user="root"
+                    host="coredumped"
+                    speed={35}
+                    onComplete={() => setTypingDone(true)}
+                    typingDone={typingDone}
+                >:~$ initializing system... access granted.</TerminalTypingText>
+                <span />
+             {SECCIONES.map((s, i) => (
+                <Seccion key={s.title} {...s} numero={i + 1} reverse={i % 2 === 1} />
             ))}
         </Container>
     );

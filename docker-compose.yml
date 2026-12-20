@@ -4,6 +4,7 @@ services:
       context: .
       args:
         GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+        VITE_CARTO_KEY: ${VITE_CARTO_KEY:-}
     image: main-website:latest
     container_name: main-website
     hostname: coredumped.etsisi.upm.es
@@ -16,6 +17,7 @@ services:
       - CRON_SCHEDULE=59 23 * * *
       - TABLON_CRON_SCHEDULE=0 * * * *
       - GITHUB_TOKEN=${GITHUB_TOKEN:-}
+      - VITE_CARTO_KEY=${VITE_CARTO_KEY:-}
     networks:
       - server-network
 

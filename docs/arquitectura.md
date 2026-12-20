@@ -74,6 +74,7 @@ Referencia base para desarrollo local en [.env.example](../.env.example). **Ning
 | Variable | Uso | Valor por defecto en Docker | Notas |
 | :--- | :--- | :--- | :--- |
 | `GITHUB_TOKEN` | Build (`build.args`) y runtime (`update-tablon.sh`) | `""` (vacío) | Permiso `read:project` (`read:org` en tokens clásicos). En producción solo reside en el servidor y lo gestiona `@adriansantor`. |
+| `VITE_CARTO_KEY` | Build (`build.args`) y crons de recompilación (`update-website.sh`, `update-tablon.sh`) | `""` (vacío) | Clave de CARTO incrustada en el cliente para los tiles del mapa de Contacto (`MapaContacto.jsx`). |
 | `GITHUB_ORG` | Script `fetchProjects.mjs` y `update-tablon.sh` | `CoreDumped-ETSISI` | Organización de GitHub del catálogo. |
 | `GITHUB_PROJECT_NUMBER` | Script `fetchProjects.mjs` y `update-tablon.sh` | `11` | Número del ProjectV2 del catálogo. |
 | `REPO_URL` | Build y scripts de `cron` en Docker | `https://github.com/CoreDumped-ETSISI/2026-website.git` | Repositorio clonado al compilar/actualizar. |

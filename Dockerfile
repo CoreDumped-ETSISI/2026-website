@@ -2,7 +2,9 @@
 FROM debian:stable-slim AS builder
 ARG REPO_URL=https://github.com/CoreDumped-ETSISI/2026-website.git
 ARG GITHUB_TOKEN=""
-ENV GITHUB_TOKEN=$GITHUB_TOKEN
+ARG VITE_CARTO_KEY=""
+ENV GITHUB_TOKEN=$GITHUB_TOKEN \
+    VITE_CARTO_KEY=$VITE_CARTO_KEY
 RUN apt-get update && apt-get install -y --no-install-recommends \
     nodejs npm git ca-certificates \
     && rm -rf /var/lib/apt/lists/*
@@ -20,7 +22,8 @@ ENV TZ=Europe/Madrid \
     REPO_URL=https://github.com/CoreDumped-ETSISI/2026-website.git \
     CRON_SCHEDULE="59 23 * * *" \
     TABLON_CRON_SCHEDULE="0 * * * *" \
-    GITHUB_TOKEN=""
+    GITHUB_TOKEN="" \
+    VITE_CARTO_KEY=""
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     nginx-light cron git ca-certificates tzdata curl \
@@ -224,6 +227,7 @@ RUN printf '%s\n' \
     '    "GITHUB_TOKEN=$GITHUB_TOKEN" \' \
     '    "GITHUB_ORG=$GITHUB_ORG" \' \
     '    "GITHUB_PROJECT_NUMBER=$GITHUB_PROJECT_NUMBER" \' \
+    '    "VITE_CARTO_KEY=$VITE_CARTO_KEY" \' \
     '    "$CRON_SCHEDULE root /usr/local/bin/update-website.sh >> /proc/1/fd/1 2>>/proc/1/fd/2" \' \
     '    > /etc/cron.d/website-updater' \
     'chmod 0644 /etc/cron.d/website-updater' \
@@ -234,6 +238,7 @@ RUN printf '%s\n' \
     '    "GITHUB_TOKEN=$GITHUB_TOKEN" \' \
     '    "GITHUB_ORG=$GITHUB_ORG" \' \
     '    "GITHUB_PROJECT_NUMBER=$GITHUB_PROJECT_NUMBER" \' \
+    '    "VITE_CARTO_KEY=$VITE_CARTO_KEY" \' \
     '    "$TABLON_CRON_SCHEDULE root /usr/local/bin/update-tablon.sh >> /proc/1/fd/1 2>>/proc/1/fd/2" \' \
     '    > /etc/cron.d/tablon-updater' \
     'chmod 0644 /etc/cron.d/tablon-updater' \

@@ -49,6 +49,7 @@ function Proyecto({ project, onSelect }) {
   return (
     <article
       className="project-card"
+      data-status={statusMeta.variant}
       tabIndex={0}
       role="button"
       aria-label={`${project.title} — ${t("Ver detalles del proyecto")}`}

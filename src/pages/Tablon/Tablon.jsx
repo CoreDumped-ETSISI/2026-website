@@ -134,7 +134,6 @@ function Tablon() {
               rel="noopener noreferrer"
             >
               <span>{t("Proponer proyecto")}</span>
-              <span aria-hidden="true">→</span>
             </a>
             <a
               className="arrow-link"
@@ -143,7 +142,6 @@ function Tablon() {
               rel="noopener noreferrer"
             >
               <span>{t("Ver tablero en GitHub")}</span>
-              <span aria-hidden="true">↗</span>
             </a>
           </div>
         </div>

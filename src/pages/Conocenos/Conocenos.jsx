@@ -1,6 +1,5 @@
 import {Container, Modal, Stack, UnstyledButton} from "@mantine/core";
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import Reveal from "../../components/Animaciones/Reveal";
 import TerminalTypingTitle from "../../components/Animaciones/TerminalTypingTitle";
 import { msg, T, useT } from "../../i18n/lang";
@@ -113,7 +112,7 @@ function Galeria({ images }) {
     );
 }
 
-function Seccion({ numero, index, title, text, items, cta, images, from, reverse }) {
+function Seccion({ index, title, text, items, images, from, reverse }) {
     const t = useT();
     return (
         <section className={`${styles.section} ${reverse ? styles.reverse : ""}`}>
@@ -130,11 +129,6 @@ function Seccion({ numero, index, title, text, items, cta, images, from, reverse
                                 </li>
                             ))}
                         </ul>
-                        {cta && (
-                            <Link className="arrow-link" to={cta.to}>
-                                {t(cta.label)} <span aria-hidden="true">→</span>
-                            </Link>
-                        )}
                     </div>
                     <Galeria images={images} />
                 </div>

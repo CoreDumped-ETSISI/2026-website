@@ -1,4 +1,5 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+
 import Conocenos from "../../pages/Conocenos/Conocenos";
 import MainLayout from "../../components/layout/MainLayout/MainLayout";
 import Tienda from "../../pages/Tienda/Tienda";
@@ -14,6 +15,7 @@ export default function AppRouter() {
                     <Route path="/tienda" element={<Tienda />} />
                     <Route path="/tablon" element={<Tablon />} />
                     <Route path="/contacto" element={<Contacto />} />
+
                 </Route>
             </Routes>
         </BrowserRouter>

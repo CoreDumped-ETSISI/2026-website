@@ -22,6 +22,7 @@ import {
     Group
 } from '@mantine/core';
 
+import { msg, useT } from "../../i18n/lang";
 import "leaflet/dist/leaflet.css";
 import "./MapaContacto.css";
 // Marcador personalizado
@@ -41,12 +42,13 @@ const createMarkerIcon = () => {
 
 function ContactMap({
                                        position = [40.390390, -3.628412],
-                                       name = 'Nuestra ubicación',
-                                       address = 'Madrid, España',
-                                       description = 'Ven a conocernos.',
+                                       name = msg('Nuestra ubicación'),
+                                       address = msg('Madrid, España'),
+                                       description = msg('Ven a conocernos.'),
                                        zoom = 16,
                                        height = 420
                                    }) {
+    const t = useT();
     const colorScheme = useComputedColorScheme('light');
 
     const markerIcon = useMemo(
@@ -89,19 +91,19 @@ function ContactMap({
                     <Popup>
                         <Stack gap={6} className="contact-map-popup">
                             <Text fw={700} size="sm">
-                                {name}
+                                {t(name)}
                             </Text>
 
                             <Group gap={5} wrap="nowrap">
                                 <IconMapPin size={15} />
 
                                 <Text size="xs">
-                                    {address}
+                                    {t(address)}
                                 </Text>
                             </Group>
 
                             <Text size="xs" c="dimmed">
-                                {description}
+                                {t(description)}
                             </Text>
 
                             <Anchor
@@ -110,7 +112,7 @@ function ContactMap({
                                 rel="noopener noreferrer"
                                 size="xs"
                             >
-                                Cómo llegar
+                                {t("Cómo llegar")}
 
                                 <IconExternalLink
                                     size={13}

@@ -5,7 +5,7 @@ import MainLayout from "../../components/layout/MainLayout/MainLayout";
 import Tienda from "../../pages/Tienda/Tienda";
 import Tablon from "../../pages/Tablon/Tablon";
 import Contacto from "../../pages/Contacto/Contacto";
-import SingIn from "../../pages/Login/SingIn";
+import SignIn from "../../pages/Login/SignIn";
 
 export default function AppRouter() {
     return (
@@ -16,9 +16,9 @@ export default function AppRouter() {
                     <Route path="/tienda" element={<Tienda />} />
                     <Route path="/tablon" element={<Tablon />} />
                     <Route path="/contacto" element={<Contacto />} />
-                    <Route path="/login" element={<SingIn />} />
-                    <Route path="/auth/callback" element={<SingIn />} />
-                    <Route path="/reset-password" element={<SingIn />} />
+                    <Route path="/login" element={<SignIn />} />
+                    <Route path="/auth/callback" element={<SignIn />} />
+                    <Route path="/reset-password" element={<SignIn />} />
 
                 </Route>
             </Routes>

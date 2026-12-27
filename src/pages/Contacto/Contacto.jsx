@@ -110,7 +110,7 @@ function Contacto() {
 
                 <p className="lead intro">
                     <T>
-                        ¿Quieres pasarte a saludar? Encuentranos aqui !!
+                        ¿Quieres pasarte a saludar? Encuéntranos aquí.
                     </T>
                 </p>
 
@@ -129,7 +129,7 @@ function Contacto() {
                     <ContactMap
                         position={[40.390390, -3.628412]}
                         name="CoreDumped"
-                        address="ETSISI · Campus Sur UPM, sala 15043"
+                        address={msg("ETSISI · Campus Sur UPM, sala 15043")}
                         height={320}
                     />
                 </SimpleGrid>

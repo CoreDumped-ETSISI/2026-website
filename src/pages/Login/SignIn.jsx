@@ -8,11 +8,11 @@ import Window from "../../components/ui/Window";
 import { useAuth } from "../../context/AuthContext";
 import { getSafeRedirect } from "../../utils/services/supabaseClient";
 import { T, useT } from "../../i18n/lang";
-import "./SingIn.css";
+import "./SignIn.css";
 
 const MIN_PASSWORD_LENGTH = 12;
 
-export default function SingIn() {
+export default function SignIn() {
   const t = useT();
   const navigate = useNavigate();
   const location = useLocation();
@@ -122,7 +122,7 @@ export default function SingIn() {
 
     setSubmitting(true);
     try {
-const { error: resetError } = await requestPasswordReset(trimmedEmail);
+      const { error: resetError } = await requestPasswordReset(trimmedEmail);
       if (resetError) {
         setError(t("No se pudo conectar con el servicio de autenticación."));
         return;

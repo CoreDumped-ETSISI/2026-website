@@ -1,11 +1,9 @@
 import {Container, SimpleGrid, Title} from "@mantine/core";
-import { useState } from "react";
 import "./Contacto.css";
 import { msg, T, useT } from "../../i18n/lang";
 import TerminalTypingTitle from "../../components/Animaciones/TerminalTypingTitle";
 import Window from "../../components/ui/Window";
 import UseSvg from './../../common/Svg/UseSvg';
-import {MapContainer, Marker, Popup, TileLayer} from "react-leaflet";
 import ContactMap from "../../components/Map/MapaContacto";
 
 const SPRITE = "/svg/contacto.svg"; // en minúsculas: las URLs distinguen mayúsculas

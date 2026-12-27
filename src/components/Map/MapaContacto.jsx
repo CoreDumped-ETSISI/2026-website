@@ -22,7 +22,8 @@ import {
     Group
 } from '@mantine/core';
 
-import "./MapaContacto.css"
+import "leaflet/dist/leaflet.css";
+import "./MapaContacto.css";
 // Marcador personalizado
 const createMarkerIcon = () => {
     return L.divIcon({
@@ -55,7 +56,8 @@ function ContactMap({
 
     const isDark = colorScheme === 'dark';
     const style = isDark ? 'dark_all' : 'light_all';
-    const tileUrl = `https://{s}.basemaps.cartocdn.com/${style}/{z}/{x}/{y}{r}.png?key=${import.meta.env.VITE_CARTO_KEY}`;
+    const cartoKey = (import.meta.env.VITE_CARTO_KEY || '').trim();
+    const tileUrl = `https://{s}.basemaps.cartocdn.com/${style}/{z}/{x}/{y}{r}.png${cartoKey ? `?key=${encodeURIComponent(cartoKey)}` : ''}`;
 
 
     const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${position[0]},${position[1]}`;

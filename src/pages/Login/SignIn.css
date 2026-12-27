@@ -1,0 +1,223 @@
+#login-page {
+  --login-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  min-height: calc(100dvh - 70px);
+}
+
+.login-shell {
+  max-width: 520px;
+}
+
+.login-window-body {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 24px;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.login-field-label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--text);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.login-input {
+  height: 40px;
+  min-height: 40px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background-color: var(--surface-2);
+  color: var(--text);
+  font-size: 0.9375rem;
+  transition:
+    border-color 150ms var(--login-ease),
+    background-color 150ms var(--login-ease);
+}
+
+:root[data-mantine-color-scheme="light"] .login-input {
+  background-color: #ffffff;
+}
+
+.login-input:hover {
+  border-color: color-mix(in srgb, var(--text) 24%, var(--border));
+}
+
+.login-input:focus,
+.login-input:focus-within {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.login-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 40px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 150ms var(--login-ease),
+    transform 120ms var(--login-ease);
+}
+
+.login-submit:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.login-submit:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.login-submit:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.login-submit:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.login-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    border-color 150ms var(--login-ease),
+    color 150ms var(--login-ease),
+    transform 120ms var(--login-ease);
+}
+
+:root[data-mantine-color-scheme="light"] .login-secondary {
+  background: #ffffff;
+}
+
+.login-secondary:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.login-secondary:active {
+  transform: scale(0.98);
+}
+
+.login-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.login-notice {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--border));
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface-2));
+  color: var(--text);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.login-error {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, #e5484d 50%, var(--border));
+  border-radius: 8px;
+  background: color-mix(in srgb, #e5484d 10%, var(--surface-2));
+  color: var(--text);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.login-meta {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.login-text-btn {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 150ms var(--login-ease);
+}
+
+.login-text-btn:hover {
+  color: var(--accent-hover);
+  text-decoration: underline;
+}
+
+.login-text-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.login-session-box {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+
+.login-session-email {
+  color: var(--text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.login-session-label {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-input,
+  .login-submit,
+  .login-secondary {
+    transition: none;
+  }
+
+  .login-submit:active,
+  .login-secondary:active {
+    transform: none;
+  }
+}

@@ -76,7 +76,7 @@ function Contacto() {
 
                 <p className="lead intro">
                     <T>
-                        ¿Quieres ponerte en contacto con nosótros?
+                        ¿Quieres ponerte en contacto con nosotros?
                     </T>
                 </p>
 

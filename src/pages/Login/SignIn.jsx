@@ -6,7 +6,7 @@ import { IconArrowRight, IconKey, IconLogin, IconLogout, IconMail } from "@table
 import TerminalTypingTitle from "../../components/Animaciones/TerminalTypingTitle";
 import Window from "../../components/ui/Window";
 import { useAuth } from "../../context/AuthContext";
-import { getSafeRedirect } from "../../utils/services/supabaseClient";
+import { getSafeRedirect, isExternalToSpa } from "../../utils/services/supabaseClient";
 import { T, useT } from "../../i18n/lang";
 import "./SignIn.css";
 
@@ -29,6 +29,7 @@ export default function SignIn() {
   } = useAuth();
 
   const redirectTarget = getSafeRedirect(searchParams.get("redirect"), "/");
+  const goingToPrinter = isExternalToSpa(redirectTarget);
   const isCallbackRoute =
     location.pathname === "/auth/callback" || location.pathname === "/reset-password";
   const showPasswordSetup = Boolean(user && (recoveryMode || isCallbackRoute));
@@ -44,7 +45,11 @@ export default function SignIn() {
   const [info, setInfo] = useState("");
 
   const goToTarget = () => {
-    navigate(redirectTarget, { replace: true });
+    if (isExternalToSpa(redirectTarget)) {
+      window.location.assign(redirectTarget);
+    } else {
+      navigate(redirectTarget, { replace: true });
+    }
   };
 
   const handleSubmit = async (event) => {
@@ -151,11 +156,17 @@ export default function SignIn() {
           </TerminalTypingTitle>
 
           <p className="lead intro">
-            <T>Accede con tu cuenta de Core Dumped para usar las herramientas internas de la asociación.</T>
+            <T>Accede con tu cuenta de Core Dumped para usar la impresora 3D y las herramientas internas.</T>
           </p>
 
           <Window title="auth@coredumped.es">
             <div className="login-window-body">
+              {goingToPrinter && !showPasswordSetup && (
+                <p className="login-notice">
+                  <T>Inicia sesión para volver a PrintBridge (/impresora/).</T>
+                </p>
+              )}
+
               {!isConfigured && (
                 <p className="login-error" role="alert">
                   <T>El inicio de sesión no está configurado todavía en este entorno (falta VITE_SUPABASE_ANON_KEY).</T>
@@ -232,7 +243,9 @@ export default function SignIn() {
                       style={{ width: "auto" }}
                       onClick={goToTarget}
                     >
-                      <span>{t("Continuar")}</span>
+                      <span>
+                        {goingToPrinter ? t("Ir a PrintBridge") : t("Continuar")}
+                      </span>
                       <IconArrowRight size={16} stroke={1.5} aria-hidden="true" />
                     </button>
 

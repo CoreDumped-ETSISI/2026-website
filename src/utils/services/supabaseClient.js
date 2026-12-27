@@ -8,7 +8,7 @@ export const SUPABASE_ANON_KEY = (
   import.meta.env.VITE_SUPABASE_ANON_KEY || ""
 ).trim();
 
-// Clave de sesión en localStorage compartida entre servicios del mismo origen.
+// Clave compartida en localStorage con PrintBridge (/impresora/) en el mismo origen.
 export const SUPABASE_STORAGE_KEY = "coredumped-auth-token";
 
 export const isSupabaseConfigured = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
@@ -26,7 +26,7 @@ export const supabase = isSupabaseConfigured
 
 /**
  * Valida ?redirect= para evitar open redirects.
- * Solo acepta rutas relativas del mismo origen (p. ej. /tablon).
+ * Solo acepta rutas relativas del mismo origen (p. ej. /impresora/, /tablon).
  */
 export function getSafeRedirect(raw, fallback = "/") {
   if (!raw || typeof raw !== "string") return fallback;
@@ -42,4 +42,8 @@ export function getSafeRedirect(raw, fallback = "/") {
   } catch {
     return fallback;
   }
+}
+
+export function isExternalToSpa(path) {
+  return path === "/impresora" || path.startsWith("/impresora/");
 }

@@ -17,6 +17,7 @@ const links = [
     { label: msg("Inicio"), path: "/" },
     { label: msg("Tienda"), path: "/tienda" },
     { label: msg("Tablón"), path: "/tablon" },
+    { label: msg("Impresora"), path: "/impresora/", external: true },
     { label: msg("Contacto"), path: "/contacto" }
 ];
 
@@ -81,6 +82,20 @@ export default function Navbar() {
 
                     <Group gap="lg" visibleFrom="md">
                         {links.map((link) => {
+                            if (link.external) {
+                                return (
+                                    <Anchor
+                                        key={link.path}
+                                        component="a"
+                                        href={link.path}
+                                        c="var(--text)"
+                                        fw={400}
+                                        underline="never"
+                                    >
+                                        {t(link.label)}
+                                    </Anchor>
+                                );
+                            }
                             const active = location.pathname === link.path;
                             return (
                                 <Anchor
@@ -142,6 +157,17 @@ export default function Navbar() {
                 >
                     <Stack gap="xs">
                         {links.map((link) => {
+                            if (link.external) {
+                                return (
+                                    <NavLink
+                                        key={link.path}
+                                        component="a"
+                                        href={link.path}
+                                        label={t(link.label)}
+                                        onClick={close}
+                                    />
+                                );
+                            }
                             const active = location.pathname === link.path;
                             return (
                                 <NavLink

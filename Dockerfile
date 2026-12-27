@@ -1,5 +1,5 @@
-# Etapa 1: Build inicial de la aplicación Vite + React desde GitHub
-FROM debian:stable-slim AS builder
+# Etapa 1: Build inicial de la aplicación Vite + React desde GitHub (Node 22 LTS)
+FROM node:22-bookworm-slim AS builder
 ARG REPO_URL=https://github.com/CoreDumped-ETSISI/2026-website.git
 ARG GITHUB_TOKEN=""
 ARG VITE_CARTO_KEY=""
@@ -10,7 +10,7 @@ ENV GITHUB_TOKEN=$GITHUB_TOKEN \
     VITE_SUPABASE_URL=$VITE_SUPABASE_URL \
     VITE_SUPABASE_ANON_KEY=$VITE_SUPABASE_ANON_KEY
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    nodejs npm git ca-certificates \
+    git ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 RUN git clone --depth 1 "$REPO_URL" . \
@@ -33,6 +33,11 @@ ENV TZ=Europe/Madrid \
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     nginx-light cron git ca-certificates tzdata curl \
+    && install -d -m 0755 /etc/apt/keyrings \
+    && curl -fsSL https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key -o /etc/apt/keyrings/nodesource.asc \
+    && chmod a+r /etc/apt/keyrings/nodesource.asc \
+    && echo "deb [signed-by=/etc/apt/keyrings/nodesource.asc] https://deb.nodesource.com/node_22.x nodistro main" > /etc/apt/sources.list.d/nodesource.list \
+    && printf 'Package: nodejs\nPin: origin deb.nodesource.com\nPin-Priority: 600\n' > /etc/apt/preferences.d/nodesource \
     && rm -rf /var/lib/apt/lists/* \
     && rm -f /var/www/html/index.nginx-debian.html \
     && sed -i 's|try_files \$uri \$uri/ =404;|try_files \$uri \$uri/ /index.html;|' /etc/nginx/sites-available/default
@@ -82,13 +87,13 @@ RUN printf '%s\n' \
     '    echo "[$(date "+%Y-%m-%d %H:%M:%S")] Eliminando código fuente y herramientas de compilación..."' \
     '    cd /' \
     '    rm -rf "$BUILD_DIR" /root/.npm' \
-    '    apt-get purge -y --auto-remove nodejs npm >/dev/null 2>&1 || true' \
+    '    apt-get purge -y --auto-remove nodejs >/dev/null 2>&1 || true' \
     '    rm -rf /var/lib/apt/lists/*' \
     '}' \
     'trap cleanup EXIT' \
     '' \
     'apt-get update' \
-    'apt-get install -y --no-install-recommends nodejs npm' \
+    'apt-get install -y --no-install-recommends nodejs' \
     '' \
     'rm -rf "$BUILD_DIR"' \
     'git clone --depth 1 "$REPO_URL" "$BUILD_DIR"' \
@@ -156,13 +161,13 @@ RUN printf '%s\n' \
     '    echo "[$(date "+%Y-%m-%d %H:%M:%S")] Eliminando código fuente y herramientas de compilación..."' \
     '    cd /' \
     '    rm -rf "$BUILD_DIR" /root/.npm' \
-    '    apt-get purge -y --auto-remove nodejs npm >/dev/null 2>&1 || true' \
+    '    apt-get purge -y --auto-remove nodejs >/dev/null 2>&1 || true' \
     '    rm -rf /var/lib/apt/lists/*' \
     '}' \
     'trap cleanup EXIT' \
     '' \
     'apt-get update' \
-    'apt-get install -y --no-install-recommends nodejs npm' \
+    'apt-get install -y --no-install-recommends nodejs' \
     '' \
     'LOCAL_HASH=""' \
     'if [ -f "$HASH_FILE" ]; then' \

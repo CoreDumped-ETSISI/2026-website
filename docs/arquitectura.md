@@ -57,14 +57,14 @@ Documentación basada estrictamente en [Dockerfile](../Dockerfile) y [docker-com
 
 ### Construcción multi-stage (`Dockerfile`)
 
-1. **Etapa `builder` (`debian:stable-slim`):** instala `nodejs`, `npm`, `git` y `ca-certificates`; clona `REPO_URL` (`--depth 1`), guarda el hash del commit en `/tmp/website-commit`, ejecuta `npm install` y `npm run build`, y extrae `project.updatedAt` de `src/data/projects.json` a `/tmp/projects-updated-at`.
-2. **Etapa final (`debian:stable-slim`):** instala `nginx-light`, `cron`, `git`, `ca-certificates`, `tzdata` y `curl`; configura Nginx para enrutado SPA (`try_files $uri $uri/ /index.html;`) y copia `dist/` a `/var/www/html`.
+1. **Etapa `builder` (`node:22-bookworm-slim`):** sobre Node.js 22 LTS + `npm`, instala `git` y `ca-certificates`; clona `REPO_URL` (`--depth 1`), guarda el hash del commit en `/tmp/website-commit`, ejecuta `npm install` y `npm run build`, y extrae `project.updatedAt` de `src/data/projects.json` a `/tmp/projects-updated-at`.
+2. **Etapa final (`debian:stable-slim`):** instala `nginx-light`, `cron`, `git`, `ca-certificates`, `tzdata` y `curl`, deja configurada la fuente APT firmada de NodeSource (`node_22.x`) para las recompilaciones bajo demanda, configura Nginx para enrutado SPA (`try_files $uri $uri/ /index.html;`) y copia `dist/` a `/var/www/html`.
 
 ### Auto-actualización por `cron`
 
 El punto de entrada (`/entrypoint.sh`) registra dos tareas programadas protegidas por un lock compartido (`flock` en `/var/lock/website-update.lock`) y arranca `cron` + `nginx -g "daemon off;"`:
 
-- **`/usr/local/bin/update-website.sh`** (`CRON_SCHEDULE`, por defecto `59 23 * * *`): consulta `git ls-remote "$REPO_URL" HEAD`. Si el commit difiere de `/var/lib/website-commit`, instala temporalmente `nodejs` y `npm`, clona, compila, actualiza `/var/www/html`, purga `nodejs`/`npm` y la caché temporal, y ejecuta `nginx -s reload`.
+- **`/usr/local/bin/update-website.sh`** (`CRON_SCHEDULE`, por defecto `59 23 * * *`): consulta `git ls-remote "$REPO_URL" HEAD`. Si el commit difiere de `/var/lib/website-commit`, instala temporalmente `nodejs` 22 LTS (que incluye `npm`), clona, compila, actualiza `/var/www/html`, purga `nodejs` y la caché temporal, y ejecuta `nginx -s reload`.
 - **`/usr/local/bin/update-tablon.sh`** (`TABLON_CRON_SCHEDULE`, por defecto `0 * * * *`): si `GITHUB_TOKEN` está definido, consulta `projectV2.updatedAt` en la API GraphQL de GitHub. Si la fecha difiere de `/var/lib/projects-updated-at`, reconstruye sobre el commit actual del sitio, reemplaza `/var/www/html`, limpia las herramientas de build y ejecuta `nginx -s reload`.
 
 ### Variables de entorno

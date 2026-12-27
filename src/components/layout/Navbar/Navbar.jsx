@@ -11,6 +11,7 @@ import logoWhite from "../../../../assets/icons/core-white-inner.svg";
 
 import UseSvg from "../../../common/Svg/UseSvg";
 import ThemeToggle from "../../../common/Theme/ThemeToggle";
+import { useAuth } from "../../../context/AuthContext";
 
 const links = [
     { label: msg("Inicio"), path: "/" },
@@ -21,6 +22,7 @@ const links = [
 
 export default function Navbar() {
     const { lang, setLang, t } = useLang();
+    const { user } = useAuth();
     const [opened, { toggle, close }] = useDisclosure(false);
     const location = useLocation();
     const computed = useComputedColorScheme("light");
@@ -94,6 +96,26 @@ export default function Navbar() {
                                 </Anchor>
                             );
                         })}
+                        {user ? (
+                            <Anchor
+                                component={Link}
+                                to="/login"
+                                c={location.pathname === "/login" ? "green.8" : "var(--text)"}
+                                fw={location.pathname === "/login" ? 700 : 400}
+                                underline="never"
+                                aria-current={location.pathname === "/login" ? "page" : undefined}
+                            >
+                                {t("Cuenta")}
+                            </Anchor>
+                        ) : (
+                            <Link
+                                to="/login"
+                                className="navbar-login-btn"
+                                aria-current={location.pathname === "/login" ? "page" : undefined}
+                            >
+                                {t("Iniciar sesión")}
+                            </Link>
+                        )}
                         {languageSwitcher}
                         {themeSwitcher}
                     </Group>
@@ -133,6 +155,25 @@ export default function Navbar() {
                                 />
                             );
                         })}
+                        {user ? (
+                            <NavLink
+                                component={Link}
+                                to="/login"
+                                label={t("Cuenta")}
+                                active={location.pathname === "/login"}
+                                aria-current={location.pathname === "/login" ? "page" : undefined}
+                                onClick={close}
+                            />
+                        ) : (
+                            <Link
+                                to="/login"
+                                className="navbar-login-btn navbar-login-btn--full"
+                                aria-current={location.pathname === "/login" ? "page" : undefined}
+                                onClick={close}
+                            >
+                                {t("Iniciar sesión")}
+                            </Link>
+                        )}
                         {languageSwitcher}
                         {themeSwitcher}
                     </Stack>

@@ -5,6 +5,8 @@ services:
       args:
         GITHUB_TOKEN: ${GITHUB_TOKEN:-}
         VITE_CARTO_KEY: ${VITE_CARTO_KEY:-}
+        VITE_SUPABASE_URL: ${VITE_SUPABASE_URL:-https://api.coredumped.etsisi.upm.es}
+        VITE_SUPABASE_ANON_KEY: ${VITE_SUPABASE_ANON_KEY:-}
     image: main-website:latest
     container_name: main-website
     hostname: coredumped.etsisi.upm.es
@@ -18,6 +20,8 @@ services:
       - TABLON_CRON_SCHEDULE=0 * * * *
       - GITHUB_TOKEN=${GITHUB_TOKEN:-}
       - VITE_CARTO_KEY=${VITE_CARTO_KEY:-}
+      - VITE_SUPABASE_URL=${VITE_SUPABASE_URL:-https://api.coredumped.etsisi.upm.es}
+      - VITE_SUPABASE_ANON_KEY=${VITE_SUPABASE_ANON_KEY:-}
     networks:
       - server-network
 

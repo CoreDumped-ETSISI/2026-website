@@ -1,4 +1,4 @@
-import {Button, Card, Dialog, Title} from "@mantine/core";
+import {Button, Card, Dialog, Text, Title} from "@mantine/core";
 
 function Post() {
     return (

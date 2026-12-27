@@ -122,7 +122,11 @@ export default function SingIn() {
 
     setSubmitting(true);
     try {
-      await requestPasswordReset(trimmedEmail);
+const { error: resetError } = await requestPasswordReset(trimmedEmail);
+      if (resetError) {
+        setError(t("No se pudo conectar con el servicio de autenticación."));
+        return;
+      }
       setResetRequested(true);
       setInfo(t("Si el correo está registrado, recibirás un enlace para restablecer tu contraseña."));
     } catch {

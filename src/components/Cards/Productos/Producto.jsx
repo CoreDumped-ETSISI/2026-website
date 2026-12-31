@@ -1,26 +1,31 @@
-import { Card, Image, Title, Text } from "@mantine/core";
+import { Card, Title, Text } from "@mantine/core";
+import { SkeletonImage } from "../../../common/Loading/Loading";
 import Dialog from "../../overlays/Dialog";
 
-
 function Producto({ imageSrc, title, description, quantity, onClick, onClose, selectedProductImage }) {
+    const isOpen = selectedProductImage === imageSrc;
 
     return (
         <>
-            <Dialog open={selectedProductImage === imageSrc} onClose={onClose}>
-                <Image
-                    src={imageSrc}
-                    alt={title}
-                    h={500}
-                    fit="cover"
-                />
+            <Dialog open={isOpen} onClose={onClose}>
+                {isOpen && (
+                    <SkeletonImage
+                        src={imageSrc}
+                        alt={title}
+                        height={500}
+                        fit="cover"
+                        style={{ minWidth: "min(80vw, 600px)" }}
+                    />
+                )}
             </Dialog>
             <Card withBorder radius="md" padding="md">
                 <Card.Section>
-                    <Image
+                    <SkeletonImage
                         src={imageSrc}
                         alt={title}
-                        h={200}
+                        height={200}
                         fit="cover"
+                        loading="lazy"
                         onClick={onClick}
                         style={{ cursor: "pointer" }}
                     />

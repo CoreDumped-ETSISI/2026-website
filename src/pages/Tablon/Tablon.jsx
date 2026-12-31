@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Container, Select, SimpleGrid, TextInput } from "@mantine/core";
 import {
   IconBrandGithub,
@@ -11,6 +11,11 @@ import Window from "../../components/ui/Window";
 import Proyecto from "../../components/Cards/Proyectos/Proyecto";
 import ProyectoModal from "../../components/Cards/Proyectos/ProyectoModal";
 import {
+  TablonCatalogSkeleton,
+  getDevSlowDelay,
+  useDelayedLoading,
+} from "../../common/Loading/Loading";
+import {
   AREA_OPTIONS,
   LEVEL_OPTIONS,
   PROJECT_BOARD_URL,
@@ -18,14 +23,33 @@ import {
   STATUS_OPTIONS,
   matchesCatalogView,
 } from "../../components/Cards/Proyectos/projectMeta";
-import catalogData from "../../data/projects.json";
 import { msg, T, useLang } from "../../i18n/lang";
 import "./Tablon.css";
 
-const sampleModules = import.meta.env.DEV
-  ? import.meta.glob("../../data/projects.sample.js", { eager: true })
+const sampleLoaders = import.meta.env.DEV
+  ? import.meta.glob("../../data/projects.sample.js")
   : {};
-const SAMPLE_PROJECTS = Object.values(sampleModules)[0]?.SAMPLE_PROJECTS ?? [];
+
+let cachedCatalogState = null;
+
+async function loadCatalogState() {
+  const catalogMod = await import("../../data/projects.json");
+  const catalogData = catalogMod.default ?? catalogMod;
+  const realItems = catalogData?.items ?? [];
+
+  let activeItems = realItems;
+  if (activeItems.length === 0 && import.meta.env.DEV) {
+    const loader = Object.values(sampleLoaders)[0];
+    if (loader) {
+      const sampleMod = await loader();
+      activeItems = sampleMod?.SAMPLE_PROJECTS ?? [];
+    }
+  }
+
+  const resolved = { catalogData, activeItems };
+  cachedCatalogState = resolved;
+  return resolved;
+}
 
 const VIEW_TABS = [
   { id: "all", label: msg("Todos") },
@@ -52,8 +76,38 @@ function formatSyncDate(isoString, lang) {
 
 function Tablon() {
   const { lang, t } = useLang();
-  const realItems = catalogData?.items ?? [];
-  const activeItems = realItems.length > 0 ? realItems : SAMPLE_PROJECTS;
+  const [catalogState, setCatalogState] = useState(() =>
+    getDevSlowDelay("catalog") > 0 ? null : cachedCatalogState
+  );
+
+  useEffect(() => {
+    const devDelay = getDevSlowDelay("catalog");
+    if (catalogState && devDelay === 0) return;
+
+    let cancelled = false;
+    const dataPromise = loadCatalogState();
+    const waitPromise =
+      devDelay > 0
+        ? new Promise((resolve) => setTimeout(resolve, devDelay))
+        : Promise.resolve();
+
+    Promise.all([dataPromise, waitPromise])
+      .then(([resolved]) => {
+        if (!cancelled) setCatalogState(resolved);
+      })
+      .catch(() => {
+        if (!cancelled) setCatalogState({ catalogData: null, activeItems: [] });
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const isLoadingCatalog = catalogState === null;
+  const { showSkeleton: showCatalogSkeleton } = useDelayedLoading(isLoadingCatalog, 150);
+  const catalogData = catalogState?.catalogData ?? null;
+  const activeItems = catalogState?.activeItems ?? [];
 
   const [activeView, setActiveView] = useState("all");
   const [search, setSearch] = useState("");
@@ -146,7 +200,9 @@ function Tablon() {
           </div>
         </div>
 
-        {activeItems.length === 0 ? (
+        {isLoadingCatalog ? (
+          showCatalogSkeleton ? <TablonCatalogSkeleton count={6} /> : null
+        ) : activeItems.length === 0 ? (
           <Window title="project-catalog.sh">
             <ul className="terminal-log">
               <li className="is-cmd">

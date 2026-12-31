@@ -308,8 +308,9 @@ export default function UsuariosSection() {
     }
   };
 
+  const activeUsers = users.filter((u) => !u.is_banned && !u.is_email_blocked);
   const query = search.trim().toLowerCase();
-  const filteredUsers = users.filter((u) => {
+  const filteredUsers = activeUsers.filter((u) => {
     if (!query) return true;
     return (
       (u.display_name || "").toLowerCase().includes(query) ||
@@ -333,7 +334,7 @@ export default function UsuariosSection() {
                   <Group gap={6} wrap="nowrap">
                     <IconUsers size={15} />
                     <span>
-                      {t("Cuentas")} ({users.length})
+                      {t("Cuentas")} ({activeUsers.length})
                     </span>
                   </Group>
                 ),
@@ -413,7 +414,6 @@ export default function UsuariosSection() {
               <Table.Tbody>
                 {filteredUsers.map((u) => {
                   const isSelf = currentUser?.id === u.id;
-                  const isBlocked = Boolean(u.is_banned || u.is_email_blocked);
                   const isBusy = busyId === u.id;
 
                   return (
@@ -448,11 +448,7 @@ export default function UsuariosSection() {
                         </Group>
                       </Table.Td>
                       <Table.Td>
-                        {isBlocked ? (
-                          <Badge color="red" variant="light" size="sm">
-                            {t("Bloqueado")}
-                          </Badge>
-                        ) : !u.email_confirmed_at ? (
+                        {!u.email_confirmed_at ? (
                           <Badge color="yellow" variant="light" size="sm">
                             {t("Invitado")}
                           </Badge>
@@ -485,20 +481,18 @@ export default function UsuariosSection() {
                             label={
                               isSelf
                                 ? t("No puedes bloquear tu propia cuenta")
-                                : isBlocked
-                                  ? t("Desbloquear cuenta y correo")
-                                  : t("Bloquear cuenta y correo")
+                                : t("Bloquear cuenta y correo")
                             }
                           >
                             <ActionIcon
                               variant="light"
-                              color={isBlocked ? "green" : "orange"}
+                              color="orange"
                               loading={isBusy}
                               disabled={isSelf}
-                              aria-label={isBlocked ? t("Desbloquear") : t("Bloquear")}
+                              aria-label={t("Bloquear")}
                               onClick={() => handleToggleBan(u)}
                             >
-                              {isBlocked ? <IconLockOpen size={15} /> : <IconBan size={15} />}
+                              <IconBan size={15} />
                             </ActionIcon>
                           </Tooltip>
                           <Tooltip
@@ -586,6 +580,16 @@ export default function UsuariosSection() {
                         <Text size="sm" ff="monospace">
                           {row.email_normalized}
                         </Text>
+                        {row.banned_display_name && (
+                          <Group gap={6} mt={2}>
+                            <Badge size="xs" color="red" variant="light">
+                              {t("Cuenta suspendida")}
+                            </Badge>
+                            <Text size="xs" c="dimmed">
+                              {row.banned_display_name}
+                            </Text>
+                          </Group>
+                        )}
                       </Table.Td>
                       <Table.Td>
                         <Text size="sm" c="dimmed">

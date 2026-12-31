@@ -1,10 +1,15 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Container, PasswordInput, TextInput } from "@mantine/core";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { IconArrowRight, IconKey, IconLogin, IconLogout, IconMail } from "@tabler/icons-react";
 
 import TerminalTypingTitle from "../../components/Animaciones/TerminalTypingTitle";
 import Window from "../../components/ui/Window";
+import {
+  SignInFormSkeleton,
+  getDevSlowDelay,
+  useDelayedLoading,
+} from "../../common/Loading/Loading";
 import { useAuth } from "../../context/AuthContext";
 import { getSafeRedirect } from "../../utils/services/supabaseClient";
 import { T, useT } from "../../i18n/lang";
@@ -45,6 +50,18 @@ export default function SignIn() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [info, setInfo] = useState("");
+  const [devAuthLoading, setDevAuthLoading] = useState(() => getDevSlowDelay("auth") > 0);
+
+  useEffect(() => {
+    const devDelay = getDevSlowDelay("auth");
+    if (devDelay <= 0) return;
+    setDevAuthLoading(true);
+    const timer = setTimeout(() => setDevAuthLoading(false), devDelay);
+    return () => clearTimeout(timer);
+  }, []);
+
+  const isAuthLoading = loading || devAuthLoading;
+  const { showSkeleton: showAuthSkeleton } = useDelayedLoading(isAuthLoading, 150);
 
   const linkErrorMessage = !authLinkError
     ? ""
@@ -179,10 +196,13 @@ export default function SignIn() {
                 </p>
               )}
 
-              {loading ? (
-                <p className="login-meta">
-                  <T>Comprobando sesión…</T>
-                </p>
+              {isAuthLoading ? (
+                <div aria-busy="true">
+                  {showAuthSkeleton && <SignInFormSkeleton />}
+                  <p className="login-meta" style={showAuthSkeleton ? { marginTop: 12 } : undefined}>
+                    <T>Comprobando sesión…</T>
+                  </p>
+                </div>
               ) : showPasswordSetup ? (
                 <form className="login-form" onSubmit={handlePasswordSetup} noValidate>
                   <div className="login-session-box">

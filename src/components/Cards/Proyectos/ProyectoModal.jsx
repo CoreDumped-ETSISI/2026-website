@@ -1,9 +1,10 @@
-import { Avatar, Group, Modal } from "@mantine/core";
+import { Group, Modal } from "@mantine/core";
 import {
   IconBrandGithub,
   IconCalendar,
   IconX,
 } from "@tabler/icons-react";
+import { SkeletonAvatar } from "../../../common/Loading/Loading";
 import { useLang } from "../../../i18n/lang";
 import { getProjectTeamMembers, parseTeamHandles } from "../../../utils/projectTeam";
 import Window from "../../ui/Window";
@@ -80,7 +81,7 @@ function ProyectoModal({ project, opened, onClose }) {
             rel="noopener noreferrer"
             className="project-member-link"
           >
-            <Avatar
+            <SkeletonAvatar
               src={user.avatarUrl}
               alt={user.name || user.login}
               size={20}

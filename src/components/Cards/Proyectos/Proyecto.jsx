@@ -4,6 +4,7 @@ import {
   IconBrandGithub,
   IconCalendar,
 } from "@tabler/icons-react";
+import { SkeletonAvatar } from "../../../common/Loading/Loading";
 import { useLang } from "../../../i18n/lang";
 import { getProjectTeamMembers } from "../../../utils/projectTeam";
 import {
@@ -127,7 +128,7 @@ function Proyecto({ project, onSelect }) {
             <Avatar.Group spacing={6}>
               {visibleMembers.map((user) => (
                 <Tooltip key={user.login} label={`@${user.login}`} withArrow>
-                  <Avatar
+                  <SkeletonAvatar
                     src={user.avatarUrl}
                     alt={user.name || user.login}
                     size={24}

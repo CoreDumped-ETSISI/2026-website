@@ -1,0 +1,265 @@
+/* =========================================================================
+   Sistema compartido de esqueletos de carga (Core Dumped)
+   Usa las variables del tema (--surface, --surface-2, --border, --text)
+   para adaptarse automáticamente a modo claro y modo oscuro.
+   ========================================================================= */
+
+@keyframes coreSkeletonShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes coreDelayedAppear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Override de Mantine <Skeleton> para usar la paleta del tema */
+.core-skeleton.core-skeleton[data-visible]::before {
+  background-color: var(--surface-2);
+}
+
+.core-skeleton.core-skeleton[data-visible]::after {
+  background-color: transparent;
+  background-image: linear-gradient(
+    90deg,
+    var(--surface-2) 0%,
+    color-mix(in srgb, var(--text) 10%, var(--surface-2)) 50%,
+    var(--surface-2) 100%
+  );
+  background-size: 200% 100%;
+  animation: coreSkeletonShimmer 1.45s ease-in-out infinite;
+}
+
+/* Aparición diferida (~150 ms) para evitar parpadeos en conexiones normales */
+.core-delayed-skeleton {
+  opacity: 0;
+  animation: coreDelayedAppear 140ms ease var(--core-skeleton-delay, 150ms) forwards;
+}
+
+/* ---------- SkeletonImage ---------- */
+
+.core-skeleton-image {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.core-skeleton-image__img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.core-skeleton-image__img--hidden {
+  opacity: 0;
+}
+
+.core-skeleton-image__img--fade {
+  transition: opacity 220ms ease;
+}
+
+.core-skeleton-image__overlay {
+  position: absolute !important;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* ---------- SkeletonAvatar (sin nodo contenedor extra para Avatar.Group / Tooltip) ---------- */
+
+.core-avatar-loading::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  background-color: var(--surface-2);
+  background-image: linear-gradient(
+    90deg,
+    var(--surface-2) 0%,
+    color-mix(in srgb, var(--text) 12%, var(--surface-2)) 50%,
+    var(--surface-2) 100%
+  );
+  background-size: 200% 100%;
+  animation: coreSkeletonShimmer 1.45s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* ---------- Esqueletos de página ---------- */
+
+.core-conocenos-skeleton-section {
+  min-height: calc(100dvh - 70px);
+  display: flex;
+  align-items: center;
+  padding-block: 2rem;
+}
+
+.core-conocenos-skeleton-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+  align-items: center;
+  width: 100%;
+}
+
+.core-conocenos-skeleton-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.core-conocenos-skeleton-list {
+  display: grid;
+  width: 100%;
+  max-width: 32rem;
+  margin-top: 0.5rem;
+}
+
+.core-conocenos-skeleton-list-row {
+  display: grid;
+  grid-template-columns: 8.5rem 1fr;
+  gap: 1rem;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.core-conocenos-skeleton-list-row:first-child {
+  border-top: 1px solid var(--border);
+}
+
+.core-conocenos-skeleton-collage {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  grid-auto-rows: 160px;
+  gap: 10px;
+}
+
+.core-conocenos-skeleton-tile {
+  border-radius: var(--mantine-radius-md);
+  overflow: hidden;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.14);
+}
+
+@media (min-width: 769px) {
+  .core-conocenos-skeleton-grid {
+    grid-template-columns: 1fr 1.3fr;
+    gap: 3rem;
+  }
+
+  .core-conocenos-skeleton-collage {
+    grid-template-columns: repeat(12, 1fr);
+    grid-template-rows: repeat(12, 1fr);
+    grid-auto-rows: auto;
+    aspect-ratio: 1 / 1;
+  }
+
+  .core-conocenos-skeleton-collage > :nth-child(1) { grid-area: 1 / 4 / 5 / 10; }
+  .core-conocenos-skeleton-collage > :nth-child(2) { grid-area: 1 / 10 / 4 / 13; }
+  .core-conocenos-skeleton-collage > :nth-child(3) { grid-area: 4 / 10 / 9 / 13; }
+  .core-conocenos-skeleton-collage > :nth-child(4) { grid-area: 5 / 1 / 11 / 6; }
+  .core-conocenos-skeleton-collage > :nth-child(5) { grid-area: 5 / 6 / 8 / 10; }
+  .core-conocenos-skeleton-collage > :nth-child(6) { grid-area: 9 / 6 / 13 / 13; }
+}
+
+.core-project-skeleton-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  height: 100%;
+  min-height: 244px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.core-project-skeleton-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.core-project-skeleton-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+}
+
+.core-project-skeleton-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.core-project-skeleton-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.core-map-skeleton {
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--mantine-radius-lg);
+  border: 1px solid var(--mantine-color-default-border, var(--border));
+  background: var(--surface);
+}
+
+.core-signin-skeleton-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.core-signin-skeleton-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.core-product-skeleton-card {
+  border-color: var(--border);
+  background: var(--surface);
+}
+
+@media (max-width: 768px) {
+  .core-map-skeleton {
+    border-radius: var(--mantine-radius-md);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .core-skeleton.core-skeleton[data-visible]::after,
+  .core-avatar-loading::after {
+    animation: none;
+    background-image: none;
+    background-color: var(--surface-2);
+  }
+
+  .core-delayed-skeleton {
+    animation: none;
+    opacity: 1;
+  }
+
+  .core-skeleton-image__img--fade {
+    transition: none;
+  }
+}

@@ -1,10 +1,23 @@
+import { Suspense, lazy } from "react";
 import {Container, SimpleGrid, Title} from "@mantine/core";
 import "./Contacto.css";
 import { msg, T, useT } from "../../i18n/lang";
 import TerminalTypingTitle from "../../components/Animaciones/TerminalTypingTitle";
 import Window from "../../components/ui/Window";
 import UseSvg from './../../common/Svg/UseSvg';
-import ContactMap from "../../components/Map/MapaContacto";
+import { DelayedBlock, MapSkeleton, getDevSlowDelay } from "../../common/Loading/Loading";
+
+const ContactMap = lazy(() => {
+    const delay = getDevSlowDelay("chunk");
+    const importer = () => import("../../components/Map/MapaContacto");
+    if (delay > 0) {
+        return Promise.all([
+            importer(),
+            new Promise((resolve) => setTimeout(resolve, delay)),
+        ]).then(([mod]) => mod);
+    }
+    return importer();
+});
 
 const SPRITE = "/svg/contacto.svg"; // en minúsculas: las URLs distinguen mayúsculas
 
@@ -126,12 +139,14 @@ function Contacto() {
                         </ul>
                     </Window>
 
-                    <ContactMap
-                        position={[40.390390, -3.628412]}
-                        name="CoreDumped"
-                        address={msg("ETSISI · Campus Sur UPM, sala 15043")}
-                        height={320}
-                    />
+                    <Suspense fallback={<DelayedBlock><MapSkeleton height={320} /></DelayedBlock>}>
+                        <ContactMap
+                            position={[40.390390, -3.628412]}
+                            name="CoreDumped"
+                            address={msg("ETSISI · Campus Sur UPM, sala 15043")}
+                            height={320}
+                        />
+                    </Suspense>
                 </SimpleGrid>
 
             </Container>

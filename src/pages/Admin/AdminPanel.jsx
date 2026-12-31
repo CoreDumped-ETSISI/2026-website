@@ -18,6 +18,7 @@ import { useAuth } from "../../context/AuthContext";
 import { T, msg, usePageTitle, useT } from "../../i18n/lang";
 import PostsActivitySection from "./sections/PostsActivitySection";
 import HemerotecaSection from "./sections/HemerotecaSection";
+import TiendaSection from "./sections/TiendaSection";
 import "./AdminPanel.css";
 
 const ALL_SECTIONS = [
@@ -183,6 +184,8 @@ export default function AdminPanel() {
                     <PostsActivitySection category="academy" />
                   ) : item.id === "hemeroteca" ? (
                     <HemerotecaSection />
+                  ) : item.id === "tienda" ? (
+                    <TiendaSection />
                   ) : (
                     <Stack gap="md">
                       <Alert

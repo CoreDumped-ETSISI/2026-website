@@ -1,8 +1,7 @@
 import { useEffect, useMemo } from "react";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
-import { Alert, Badge, Container, Group, Stack, Tabs, Text } from "@mantine/core";
+import { Alert, Badge, Container, Group, Tabs, Text } from "@mantine/core";
 import {
-  IconAlertCircle,
   IconArticle,
   IconPhoto,
   IconSchool,
@@ -19,6 +18,7 @@ import { T, msg, usePageTitle, useT } from "../../i18n/lang";
 import PostsActivitySection from "./sections/PostsActivitySection";
 import HemerotecaSection from "./sections/HemerotecaSection";
 import TiendaSection from "./sections/TiendaSection";
+import UsuariosSection from "./sections/UsuariosSection";
 import "./AdminPanel.css";
 
 const ALL_SECTIONS = [
@@ -187,15 +187,7 @@ export default function AdminPanel() {
                   ) : item.id === "tienda" ? (
                     <TiendaSection />
                   ) : (
-                    <Stack gap="md">
-                      <Alert
-                        icon={<IconAlertCircle size={16} />}
-                        variant="light"
-                        color="green"
-                      >
-                        {t(item.label)}
-                      </Alert>
-                    </Stack>
+                    <UsuariosSection />
                   )}
                 </Tabs.Panel>
               ))}

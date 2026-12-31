@@ -1,10 +1,15 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Container, PasswordInput, TextInput } from "@mantine/core";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { IconArrowRight, IconKey, IconLogin, IconLogout, IconMail } from "@tabler/icons-react";
 
 import TerminalTypingTitle from "../../components/Animaciones/TerminalTypingTitle";
 import Window from "../../components/ui/Window";
+import {
+  SignInFormSkeleton,
+  getDevSlowDelay,
+  useDelayedLoading,
+} from "../../common/Loading/Loading";
 import { useAuth } from "../../context/AuthContext";
 import { getSafeRedirect } from "../../utils/services/supabaseClient";
 import { T, useT } from "../../i18n/lang";
@@ -21,27 +26,53 @@ export default function SignIn() {
     user,
     loading,
     recoveryMode,
+    authLinkError,
     isConfigured,
     signIn,
     signOut,
     updatePassword,
     requestPasswordReset,
+    clearAuthLinkError,
   } = useAuth();
 
   const redirectTarget = getSafeRedirect(searchParams.get("redirect"), "/");
-  const isCallbackRoute =
-    location.pathname === "/auth/callback" || location.pathname === "/reset-password";
-  const showPasswordSetup = Boolean(user && (recoveryMode || isCallbackRoute));
+  const isInviteRoute = location.pathname === "/auth/callback";
+  const isResetRoute = location.pathname === "/reset-password";
+  const isCallbackRoute = isInviteRoute || isResetRoute;
+  const showPasswordSetup = Boolean(user && !authLinkError && (recoveryMode || isCallbackRoute));
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [resetRequested, setResetRequested] = useState(false);
-  const [showResetForm, setShowResetForm] = useState(false);
+  const [showResetForm, setShowResetForm] = useState(() => Boolean(isResetRoute && authLinkError));
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [info, setInfo] = useState("");
+  const [devAuthLoading, setDevAuthLoading] = useState(() => getDevSlowDelay("auth") > 0);
+
+  useEffect(() => {
+    const devDelay = getDevSlowDelay("auth");
+    if (devDelay <= 0) return;
+    setDevAuthLoading(true);
+    const timer = setTimeout(() => setDevAuthLoading(false), devDelay);
+    return () => clearTimeout(timer);
+  }, []);
+
+  const isAuthLoading = loading || devAuthLoading;
+  const { showSkeleton: showAuthSkeleton } = useDelayedLoading(isAuthLoading, 150);
+
+  const linkErrorMessage = !authLinkError
+    ? ""
+    : isInviteRoute
+      ? t("El enlace de invitación ha caducado o ya no es válido. Contacta con la junta para recibir uno nuevo.")
+      : isResetRoute ||
+          authLinkError.errorCode === "otp_expired" ||
+          authLinkError.error === "access_denied"
+        ? t("El enlace ha caducado o ya no es válido. Solicita uno nuevo.")
+        : t("No se pudo validar el enlace de autenticación. Inténtalo de nuevo.");
+  const displayError = error || linkErrorMessage;
 
   const goToTarget = () => {
     navigate(redirectTarget, { replace: true });
@@ -51,6 +82,7 @@ export default function SignIn() {
     event.preventDefault();
     setError("");
     setInfo("");
+    clearAuthLinkError();
 
     if (!isConfigured) {
       setError(
@@ -113,6 +145,7 @@ export default function SignIn() {
     event.preventDefault();
     setError("");
     setInfo("");
+    clearAuthLinkError();
 
     const trimmedEmail = email.trim();
     if (!trimmedEmail) {
@@ -139,6 +172,7 @@ export default function SignIn() {
   const handleLogout = async () => {
     setError("");
     setInfo("");
+    clearAuthLinkError();
     await signOut();
   };
 
@@ -162,10 +196,13 @@ export default function SignIn() {
                 </p>
               )}
 
-              {loading ? (
-                <p className="login-meta">
-                  <T>Comprobando sesión…</T>
-                </p>
+              {isAuthLoading ? (
+                <div aria-busy="true">
+                  {showAuthSkeleton && <SignInFormSkeleton />}
+                  <p className="login-meta" style={showAuthSkeleton ? { marginTop: 12 } : undefined}>
+                    <T>Comprobando sesión…</T>
+                  </p>
+                </div>
               ) : showPasswordSetup ? (
                 <form className="login-form" onSubmit={handlePasswordSetup} noValidate>
                   <div className="login-session-box">
@@ -218,6 +255,12 @@ export default function SignIn() {
                 </form>
               ) : user ? (
                 <>
+                  {displayError && (
+                    <p className="login-error" role="alert">
+                      {displayError}
+                    </p>
+                  )}
+
                   <div className="login-session-box">
                     <span className="login-session-label">
                       <T>Sesión iniciada como</T>
@@ -263,9 +306,9 @@ export default function SignIn() {
                   />
 
                   {info && <p className="login-notice">{info}</p>}
-                  {error && (
+                  {displayError && (
                     <p className="login-error" role="alert">
-                      {error}
+                      {displayError}
                     </p>
                   )}
 
@@ -286,6 +329,7 @@ export default function SignIn() {
                       setResetRequested(false);
                       setError("");
                       setInfo("");
+                      clearAuthLinkError();
                     }}
                   >
                     {t("Volver al inicio de sesión")}
@@ -320,9 +364,9 @@ export default function SignIn() {
                     }}
                   />
 
-                  {error && (
+                  {displayError && (
                     <p className="login-error" role="alert">
-                      {error}
+                      {displayError}
                     </p>
                   )}
 
@@ -342,6 +386,7 @@ export default function SignIn() {
                       setShowResetForm(true);
                       setError("");
                       setInfo("");
+                      clearAuthLinkError();
                     }}
                   >
                     {t("¿Has olvidado tu contraseña?")}

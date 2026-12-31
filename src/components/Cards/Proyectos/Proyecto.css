@@ -99,6 +99,11 @@
   transform: translateY(-2px);
 }
 
+.project-card--skeleton {
+  pointer-events: none;
+  cursor: default;
+}
+
 .project-card:active {
   transform: scale(0.99);
 }

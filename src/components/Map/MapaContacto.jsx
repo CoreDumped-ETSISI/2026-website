@@ -1,5 +1,5 @@
 
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useComputedColorScheme } from '@mantine/core';
 import {
     MapContainer,
@@ -22,6 +22,7 @@ import {
     Group
 } from '@mantine/core';
 
+import { CoreSkeleton, getDevSlowDelay, useDelayedLoading } from "../../common/Loading/Loading";
 import { msg, useT } from "../../i18n/lang";
 import "leaflet/dist/leaflet.css";
 import "./MapaContacto.css";
@@ -64,11 +65,54 @@ function ContactMap({
 
     const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${position[0]},${position[1]}`;
 
+    const [tilesReady, setTilesReady] = useState(false);
+    const tileErrorCountRef = useRef(0);
+    const delayTimerRef = useRef(null);
+    const { showSkeleton } = useDelayedLoading(!tilesReady, 150);
+
+    useEffect(() => {
+        clearTimeout(delayTimerRef.current);
+        tileErrorCountRef.current = 0;
+        setTilesReady(false);
+        return () => clearTimeout(delayTimerRef.current);
+    }, [tileUrl]);
+
+    const tileEventHandlers = useMemo(
+        () => ({
+            load: () => {
+                const devDelay = getDevSlowDelay('media');
+                if (devDelay > 0) {
+                    clearTimeout(delayTimerRef.current);
+                    delayTimerRef.current = setTimeout(() => setTilesReady(true), devDelay);
+                } else {
+                    setTilesReady(true);
+                }
+            },
+            tileerror: () => {
+                tileErrorCountRef.current += 1;
+                if (tileErrorCountRef.current >= 4) {
+                    setTilesReady(true);
+                }
+            },
+        }),
+        []
+    );
+
     return (
         <div
             className={`contact-map ${isDark ? 'dark' : 'light'}`}
             style={{ height }}
+            aria-busy={!tilesReady}
         >
+            {!tilesReady && showSkeleton && (
+                <CoreSkeleton
+                    className="contact-map-skeleton"
+                    h="100%"
+                    w="100%"
+                    radius={0}
+                    aria-hidden="true"
+                />
+            )}
             <MapContainer
                 center={position}
                 zoom={zoom}
@@ -82,6 +126,7 @@ function ContactMap({
                     url={tileUrl}
                     subdomains="abcd"
                     maxZoom={20}
+                    eventHandlers={tileEventHandlers}
                 />
 
                 <Marker

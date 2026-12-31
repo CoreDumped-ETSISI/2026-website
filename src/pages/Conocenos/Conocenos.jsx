@@ -1,7 +1,8 @@
 import {Container, Modal, Stack, UnstyledButton} from "@mantine/core";
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import Reveal from "../../components/Animaciones/Reveal";
 import TerminalTypingTitle from "../../components/Animaciones/TerminalTypingTitle";
+import { CoreSkeleton, SkeletonImage, getDevSlowDelay, useDelayedLoading } from "../../common/Loading/Loading";
 import { msg, T, useT } from "../../i18n/lang";
 import styles from "./Conocenos.module.css";
 
@@ -53,7 +54,68 @@ const SECCIONES = [
     },
 ];
 
-function Galeria({ images }) {
+function ModalZoomImage({ src, onClose }) {
+    const imgRef = useRef(null);
+    const timerRef = useRef(null);
+    const [loaded, setLoaded] = useState(false);
+    const { showSkeleton, wasSlow } = useDelayedLoading(!loaded, 150);
+
+    useLayoutEffect(() => {
+        clearTimeout(timerRef.current);
+        const img = imgRef.current;
+        const devDelay = getDevSlowDelay("media");
+        if (img && img.complete && img.naturalWidth > 0 && devDelay === 0) {
+            setLoaded(true);
+        } else {
+            setLoaded(false);
+        }
+        return () => clearTimeout(timerRef.current);
+    }, [src]);
+
+    const handleLoad = () => {
+        const devDelay = getDevSlowDelay("media");
+        if (devDelay > 0) {
+            clearTimeout(timerRef.current);
+            timerRef.current = setTimeout(() => setLoaded(true), devDelay);
+            return;
+        }
+        setLoaded(true);
+    };
+
+    return (
+        <div style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "center" }}>
+            {!loaded && showSkeleton && (
+                <CoreSkeleton
+                    w="min(85dvw, 640px)"
+                    h="min(70dvh, 420px)"
+                    radius="md"
+                    aria-hidden="true"
+                />
+            )}
+            <img
+                ref={imgRef}
+                src={src}
+                alt=""
+                onClick={onClose}
+                onLoad={handleLoad}
+                onError={() => setLoaded(true)}
+                style={{
+                    display: "block",
+                    maxWidth: "85dvw",
+                    maxHeight: "85dvh",
+                    borderRadius: 8,
+                    boxShadow: "0 20px 60px rgba(0, 0, 0, 0.5)",
+                    cursor: "zoom-out",
+                    opacity: loaded ? 1 : 0,
+                    position: loaded ? "static" : "absolute",
+                    transition: wasSlow ? "opacity 220ms ease" : "none",
+                }}
+            />
+        </div>
+    );
+}
+
+function Galeria({ images, eager = false }) {
     const t = useT();
     const [selected, setSelected] = useState(null);
     const shown = images.slice(0, 6);
@@ -70,7 +132,7 @@ function Galeria({ images }) {
                         onClick={() => setSelected(src)}
                         aria-label={t("Ampliar imagen")}
                     >
-                        <img src={src} alt="" loading="lazy" />
+                        <SkeletonImage src={src} alt="" loading={eager ? "eager" : "lazy"} />
                     </UnstyledButton>
                 ))}
             </div>
@@ -93,26 +155,14 @@ function Galeria({ images }) {
                 }}
             >
                 {selected && (
-                    <img
-                        src={selected}
-                        alt=""
-                        onClick={() => setSelected(null)}
-                        style={{
-                            display: "block",
-                            maxWidth: "85dvw",
-                            maxHeight: "85dvh",
-                            borderRadius: 8,
-                            boxShadow: "0 20px 60px rgba(0, 0, 0, 0.5)",
-                            cursor: "zoom-out",
-                        }}
-                    />
+                    <ModalZoomImage src={selected} onClose={() => setSelected(null)} />
                 )}
             </Modal>
         </>
     );
 }
 
-function Seccion({ index, title, text, items, images, from, reverse }) {
+function Seccion({ index, title, text, items, images, from, reverse, numero }) {
     const t = useT();
     return (
         <section className={`${styles.section} ${reverse ? styles.reverse : ""}`}>
@@ -130,7 +180,7 @@ function Seccion({ index, title, text, items, images, from, reverse }) {
                             ))}
                         </ul>
                     </div>
-                    <Galeria images={images} />
+                    <Galeria images={images} eager={numero === 1} />
                 </div>
             </Reveal>
         </section>

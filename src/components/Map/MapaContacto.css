@@ -15,6 +15,13 @@
     background: var(--mantine-color-body);
 }
 
+.contact-map-skeleton {
+    position: absolute !important;
+    inset: 0;
+    z-index: 500;
+    pointer-events: none;
+}
+
 /* Controles de Leaflet */
 .contact-map .leaflet-control-zoom {
     border: 1px solid var(--mantine-color-default-border) !important;

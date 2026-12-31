@@ -5,7 +5,6 @@ import {
   Badge,
   Button,
   Divider,
-  FileInput,
   Group,
   Loader,
   Modal,
@@ -47,6 +46,7 @@ import {
 } from "../../../utils/services/adminApi";
 import { useT } from "../../../i18n/lang";
 import SafeMarkdown from "../../../components/ui/SafeMarkdown";
+import ImagePicker from "../../../components/ui/ImagePicker";
 
 function extractActivity(post) {
   if (!post?.activities) return null;
@@ -773,25 +773,23 @@ export default function PostsActivitySection({ category = "blog" }) {
               }}
             />
 
-            <Group grow align="flex-start">
-              <FileInput
-                label={t("Foto de portada (JPEG/PNG/WebP/AVIF, máx. 5 MiB)")}
-                placeholder={t("Seleccionar imagen...")}
-                accept="image/jpeg,image/png,image/webp,image/avif"
-                clearable
-                value={form.imageFile}
-                onChange={(file) => setForm((prev) => ({ ...prev, imageFile: file }))}
-              />
-              <TextInput
-                label={t("Texto alternativo de la imagen")}
-                maxLength={240}
-                value={form.image_alt}
-                onChange={(e) => {
-                  const value = e.currentTarget.value;
-                  setForm((prev) => ({ ...prev, image_alt: value }));
-                }}
-              />
-            </Group>
+            <ImagePicker
+              label={t("Foto de portada (JPEG/PNG/WebP/AVIF, máx. 5 MiB)")}
+              value={form.imageFile}
+              existingPreviewUrl={form.id ? previews[form.id] || null : null}
+              disabled={saving}
+              onChange={(file) => setForm((prev) => ({ ...prev, imageFile: file }))}
+            />
+
+            <TextInput
+              label={t("Texto alternativo de la imagen")}
+              maxLength={240}
+              value={form.image_alt}
+              onChange={(e) => {
+                const value = e.currentTarget.value;
+                setForm((prev) => ({ ...prev, image_alt: value }));
+              }}
+            />
 
             <Switch
               label={t("Fijar tarjeta al inicio")}

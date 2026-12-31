@@ -5,7 +5,6 @@ import {
   Badge,
   Button,
   Divider,
-  FileInput,
   Group,
   Loader,
   Modal,
@@ -44,6 +43,7 @@ import {
   uploadMedia,
 } from "../../../utils/services/adminApi";
 import { useT } from "../../../i18n/lang";
+import ImagePicker from "../../../components/ui/ImagePicker";
 
 const EMPTY_PRODUCT_FORM = {
   id: null,
@@ -791,25 +791,23 @@ export default function TiendaSection() {
               }}
             />
 
-            <Group grow align="flex-start">
-              <FileInput
-                label={t("Foto del objeto (JPEG/PNG/WebP/AVIF, máx. 5 MiB)")}
-                placeholder={t("Seleccionar foto...")}
-                accept="image/jpeg,image/png,image/webp,image/avif"
-                clearable
-                value={form.imageFile}
-                onChange={(file) => setForm((prev) => ({ ...prev, imageFile: file }))}
-              />
-              <TextInput
-                label={t("Texto alternativo de la foto")}
-                maxLength={240}
-                value={form.image_alt}
-                onChange={(e) => {
-                  const value = e.currentTarget.value;
-                  setForm((prev) => ({ ...prev, image_alt: value }));
-                }}
-              />
-            </Group>
+            <ImagePicker
+              label={t("Foto del objeto (JPEG/PNG/WebP/AVIF, máx. 5 MiB)")}
+              value={form.imageFile}
+              existingPreviewUrl={form.id ? previews[form.id] || null : null}
+              disabled={saving}
+              onChange={(file) => setForm((prev) => ({ ...prev, imageFile: file }))}
+            />
+
+            <TextInput
+              label={t("Texto alternativo de la foto")}
+              maxLength={240}
+              value={form.image_alt}
+              onChange={(e) => {
+                const value = e.currentTarget.value;
+                setForm((prev) => ({ ...prev, image_alt: value }));
+              }}
+            />
 
             <Divider label={t("Tallas / variantes y unidades disponibles")} labelPosition="left" />
 

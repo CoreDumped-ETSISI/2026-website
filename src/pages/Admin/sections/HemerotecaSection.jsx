@@ -5,7 +5,6 @@ import {
   Badge,
   Button,
   Divider,
-  FileInput,
   Group,
   Loader,
   Modal,
@@ -46,6 +45,7 @@ import {
   uploadMedia,
 } from "../../../utils/services/adminApi";
 import { useT } from "../../../i18n/lang";
+import ImagePicker from "../../../components/ui/ImagePicker";
 
 const MAX_PHOTOS = 20;
 
@@ -220,7 +220,10 @@ export default function HemerotecaSection() {
       setFormError(t("La etiqueta del enlace requiere introducir una URL de resultados."));
       return;
     }
-    if (form.initialFiles.length > MAX_PHOTOS) {
+    const existingCount = form.id
+      ? (posts.find((p) => p.id === form.id)?.hemeroteca_photos?.length || 0)
+      : 0;
+    if (existingCount + form.initialFiles.length > MAX_PHOTOS) {
       setFormError(t("Un post de Hemeroteca admite un máximo de 20 fotos."));
       return;
     }
@@ -245,15 +248,6 @@ export default function HemerotecaSection() {
 
         if (insertError) throw new Error(insertError.message);
         postId = created.id;
-
-        for (const file of form.initialFiles) {
-          await uploadMedia({
-            target: "hemeroteca",
-            postId,
-            file,
-            altText: title,
-          });
-        }
       } else {
         const { error: updateError } = await supabase
           .from("hemeroteca_posts")
@@ -268,6 +262,15 @@ export default function HemerotecaSection() {
           .eq("id", postId);
 
         if (updateError) throw new Error(updateError.message);
+      }
+
+      for (const file of form.initialFiles) {
+        await uploadMedia({
+          target: "hemeroteca",
+          postId,
+          file,
+          altText: title,
+        });
       }
 
       setEditorOpen(false);
@@ -322,10 +325,11 @@ export default function HemerotecaSection() {
     }
   };
 
-  const handleUploadMorePhotos = async () => {
-    if (!galleryPost || newPhotos.length === 0) return;
+  const handleUploadMorePhotos = async (filesOverride = null) => {
+    const filesToUpload = Array.isArray(filesOverride) ? filesOverride : newPhotos;
+    if (!galleryPost || filesToUpload.length === 0) return;
     const remaining = MAX_PHOTOS - galleryPost.hemeroteca_photos.length;
-    if (newPhotos.length > remaining) {
+    if (filesToUpload.length > remaining) {
       setGalleryError(
         `${t("Solo puedes añadir")} ${remaining} ${t("fotos más (límite 20 por post).")}`
       );
@@ -335,7 +339,7 @@ export default function HemerotecaSection() {
     setUploadingPhotos(true);
     setGalleryError("");
     try {
-      for (const file of newPhotos) {
+      for (const file of filesToUpload) {
         await uploadMedia({
           target: "hemeroteca",
           postId: galleryPost.id,
@@ -726,19 +730,19 @@ export default function HemerotecaSection() {
               />
             </Group>
 
-            {!form.id && (
-              <FileInput
-                label={t("Fotos iniciales (carrusel de 1 a 20 fotos, máx. 10 MiB c/u)")}
-                placeholder={t("Seleccionar fotos...")}
-                multiple
-                clearable
-                accept="image/jpeg,image/png,image/webp,image/avif"
-                value={form.initialFiles}
-                onChange={(files) =>
-                  setForm((prev) => ({ ...prev, initialFiles: files || [] }))
-                }
-              />
-            )}
+            <ImagePicker
+              label={
+                form.id
+                  ? t("Añadir fotos al carrusel (máx. 20 fotos en total, 10 MiB c/u)")
+                  : t("Fotos iniciales (carrusel de 1 a 20 fotos, máx. 10 MiB c/u)")
+              }
+              multiple
+              value={form.initialFiles}
+              disabled={saving}
+              onChange={(files) =>
+                setForm((prev) => ({ ...prev, initialFiles: files || [] }))
+              }
+            />
 
             <Group justify="flex-end" mt="md">
               <Button
@@ -780,31 +784,24 @@ export default function HemerotecaSection() {
               </Alert>
             )}
 
-            <Group align="flex-end" wrap="wrap">
-              <FileInput
-                style={{ flex: 1, minWidth: 240 }}
-                label={t("Añadir fotos al carrusel")}
-                placeholder={t("Seleccionar una o varias imágenes...")}
-                multiple
-                clearable
-                accept="image/jpeg,image/png,image/webp,image/avif"
-                value={newPhotos}
-                onChange={(files) => setNewPhotos(files || [])}
-                disabled={
-                  uploadingPhotos ||
-                  galleryPost.hemeroteca_photos.length >= MAX_PHOTOS
+            <ImagePicker
+              label={t("Añadir fotos al carrusel (se suben automáticamente al seleccionarlas)")}
+              hint={t("Arrastra una o varias imágenes aquí o pulsa para subirlas")}
+              multiple
+              value={newPhotos}
+              loading={uploadingPhotos}
+              disabled={
+                uploadingPhotos ||
+                galleryPost.hemeroteca_photos.length >= MAX_PHOTOS
+              }
+              buttonLabel={t("Subir fotos")}
+              onChange={(files) => {
+                setNewPhotos(files || []);
+                if (files && files.length > 0) {
+                  handleUploadMorePhotos(files);
                 }
-              />
-              <Button
-                color="green"
-                leftSection={<IconPhotoPlus size={16} />}
-                loading={uploadingPhotos}
-                disabled={newPhotos.length === 0}
-                onClick={handleUploadMorePhotos}
-              >
-                {t("Subir fotos")}
-              </Button>
-            </Group>
+              }}
+            />
 
             <Divider />
 

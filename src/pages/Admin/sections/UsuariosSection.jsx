@@ -212,11 +212,16 @@ export default function UsuariosSection() {
         await edgeFetch(`admin-users/${u.id}/ban`, { method: "DELETE" });
         setNotice(t("Cuenta y correo desbloqueados correctamente."));
       } else {
-        await edgeFetch(`admin-users/${u.id}/ban`, {
+        const res = await edgeFetch(`admin-users/${u.id}/ban`, {
           method: "POST",
           body: JSON.stringify({ reason: "Bloqueado desde el panel de administración" }),
         });
-        setNotice(t("Cuenta suspendida y correo añadido a la lista negra."));
+        const removed = res?.removed_registrations || 0;
+        setNotice(
+          removed > 0
+            ? `${t("Cuenta suspendida, correo bloqueado y")} ${removed} ${t("inscripciones eliminadas.")}`
+            : t("Cuenta suspendida y correo añadido a la lista negra.")
+        );
       }
       await loadUsers();
     } catch (err) {
@@ -233,19 +238,23 @@ export default function UsuariosSection() {
     setNotice("");
     try {
       const qs = deleteAlsoBlock ? "?block_email=true" : "?block_email=false";
-      await edgeFetch(`admin-users/${deleteTarget.id}${qs}`, {
+      const res = await edgeFetch(`admin-users/${deleteTarget.id}${qs}`, {
         method: "DELETE",
         body: JSON.stringify({
           block_email: deleteAlsoBlock,
           reason: deleteReason.trim() || undefined,
         }),
       });
+      const removed = res?.removed_registrations || 0;
       setDeleteTarget(null);
       setDeleteReason("");
+      const baseMsg = deleteAlsoBlock
+        ? t("Cuenta eliminada y correo bloqueado en la lista negra.")
+        : t("Cuenta eliminada correctamente.");
       setNotice(
-        deleteAlsoBlock
-          ? t("Cuenta eliminada y correo bloqueado en la lista negra.")
-          : t("Cuenta eliminada correctamente.")
+        removed > 0
+          ? `${baseMsg} (${removed} ${t("inscripciones eliminadas.")})`
+          : baseMsg
       );
       await loadUsers();
     } catch (err) {

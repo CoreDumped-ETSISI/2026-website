@@ -17,6 +17,7 @@ import { AdminPageSkeleton } from "../../common/Loading/Loading";
 import { useAuth } from "../../context/AuthContext";
 import { T, msg, usePageTitle, useT } from "../../i18n/lang";
 import PostsActivitySection from "./sections/PostsActivitySection";
+import HemerotecaSection from "./sections/HemerotecaSection";
 import "./AdminPanel.css";
 
 const ALL_SECTIONS = [
@@ -180,6 +181,8 @@ export default function AdminPanel() {
                     <PostsActivitySection category="blog" />
                   ) : item.id === "academies" ? (
                     <PostsActivitySection category="academy" />
+                  ) : item.id === "hemeroteca" ? (
+                    <HemerotecaSection />
                   ) : (
                     <Stack gap="md">
                       <Alert

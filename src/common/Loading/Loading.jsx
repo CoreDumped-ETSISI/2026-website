@@ -541,4 +541,28 @@ export function SignInPageSkeleton() {
   );
 }
 
+export function AdminPageSkeleton() {
+  return (
+    <section id="admin-page" aria-busy="true">
+      <Container size="xl" py="xl" pb={120}>
+        <CoreSkeleton h={40} w={280} radius="sm" mb="sm" />
+        <CoreSkeleton h={18} w={420} radius="sm" mb="xl" />
+        <div className="window" aria-hidden="true">
+          <div className="window-bar">
+            <i />
+            <i />
+            <i />
+            <CoreSkeleton h={12} w={160} radius="sm" />
+          </div>
+          <div style={{ padding: "1.5rem", display: "grid", gap: "1rem" }}>
+            <CoreSkeleton h={38} w="100%" radius="md" />
+            <CoreSkeleton h={120} w="100%" radius="md" />
+            <CoreSkeleton h={120} w="100%" radius="md" />
+          </div>
+        </div>
+      </Container>
+    </section>
+  );
+}
+
 export default CoreSkeleton;

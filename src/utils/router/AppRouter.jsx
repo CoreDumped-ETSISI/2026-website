@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import MainLayout from "../../components/layout/MainLayout/MainLayout";
 import {
+    AdminPageSkeleton,
     ConocenosSkeleton,
     ContactoPageSkeleton,
     DelayedBlock,
@@ -30,6 +31,7 @@ const Tienda = lazyPage(() => import("../../pages/Tienda/Tienda"));
 const Tablon = lazyPage(() => import("../../pages/Tablon/Tablon"));
 const Contacto = lazyPage(() => import("../../pages/Contacto/Contacto"));
 const SignIn = lazyPage(() => import("../../pages/Login/SignIn"));
+const AdminPanel = lazyPage(() => import("../../pages/Admin/AdminPanel"));
 
 function withSkeleton(element, fallback) {
     return (
@@ -51,6 +53,8 @@ export default function AppRouter() {
                     <Route path="/login" element={withSkeleton(<SignIn />, <SignInPageSkeleton />)} />
                     <Route path="/auth/callback" element={withSkeleton(<SignIn />, <SignInPageSkeleton />)} />
                     <Route path="/reset-password" element={withSkeleton(<SignIn />, <SignInPageSkeleton />)} />
+                    <Route path="/admin" element={withSkeleton(<AdminPanel />, <AdminPageSkeleton />)} />
+                    <Route path="/admin/:section" element={withSkeleton(<AdminPanel />, <AdminPageSkeleton />)} />
                 </Route>
             </Routes>
         </BrowserRouter>

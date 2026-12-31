@@ -16,6 +16,7 @@ import Window from "../../components/ui/Window";
 import { AdminPageSkeleton } from "../../common/Loading/Loading";
 import { useAuth } from "../../context/AuthContext";
 import { T, msg, usePageTitle, useT } from "../../i18n/lang";
+import PostsActivitySection from "./sections/PostsActivitySection";
 import "./AdminPanel.css";
 
 const ALL_SECTIONS = [
@@ -175,15 +176,21 @@ export default function AdminPanel() {
 
               {visibleSections.map((item) => (
                 <Tabs.Panel key={item.id} value={item.id} pt="lg">
-                  <Stack gap="md">
-                    <Alert
-                      icon={<IconAlertCircle size={16} />}
-                      variant="light"
-                      color="green"
-                    >
-                      {t(item.label)}
-                    </Alert>
-                  </Stack>
+                  {item.id === "blog" ? (
+                    <PostsActivitySection category="blog" />
+                  ) : item.id === "academies" ? (
+                    <PostsActivitySection category="academy" />
+                  ) : (
+                    <Stack gap="md">
+                      <Alert
+                        icon={<IconAlertCircle size={16} />}
+                        variant="light"
+                        color="green"
+                      >
+                        {t(item.label)}
+                      </Alert>
+                    </Stack>
+                  )}
                 </Tabs.Panel>
               ))}
             </Tabs>

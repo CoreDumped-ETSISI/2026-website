@@ -59,9 +59,28 @@ function hasRecoveryOrInviteHash() {
   return hash.includes("type=invite") || hash.includes("type=recovery");
 }
 
+function decodeJwtRoles(accessToken) {
+  if (!accessToken || typeof accessToken !== "string") return [];
+  try {
+    const parts = accessToken.split(".");
+    if (parts.length < 2) return [];
+    const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+    const padded = base64 + "=".repeat((4 - (base64.length % 4)) % 4);
+    const payload = JSON.parse(atob(padded));
+    if (Array.isArray(payload?.app_roles)) {
+      return payload.app_roles.filter((r) => typeof r === "string");
+    }
+  } catch {
+    // fallback silencioso a lectura en vivo desde user_roles
+  }
+  return [];
+}
+
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(null);
   const [loading, setLoading] = useState(isSupabaseConfigured);
+  const [roles, setRoles] = useState([]);
+  const [rolesLoading, setRolesLoading] = useState(false);
   const [recoveryMode, setRecoveryMode] = useState(hasRecoveryOrInviteHash);
   const [authLinkError, setAuthLinkError] = useState(readAuthLinkError);
 
@@ -70,6 +89,39 @@ export function AuthProvider({ children }) {
       clearAuthErrorFromUrl();
     }
   }, [authLinkError]);
+
+  const fetchLiveRoles = useCallback(async (activeSession) => {
+    const userId = activeSession?.user?.id;
+    if (!supabase || !userId) {
+      setRoles([]);
+      setRolesLoading(false);
+      return [];
+    }
+
+    const tokenRoles = decodeJwtRoles(activeSession.access_token);
+    if (tokenRoles.length > 0) {
+      setRoles(tokenRoles);
+    }
+
+    setRolesLoading(true);
+    try {
+      const { data, error } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", userId);
+
+      if (!error && Array.isArray(data)) {
+        const liveRoles = data.map((row) => row.role).filter(Boolean);
+        setRoles(liveRoles);
+        return liveRoles;
+      }
+      return tokenRoles;
+    } catch {
+      return tokenRoles;
+    } finally {
+      setRolesLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
     if (!supabase) {
@@ -82,18 +134,33 @@ export function AuthProvider({ children }) {
     supabase.auth
       .getSession()
       .then(({ data }) => {
-        if (active) {
-          setSession(data?.session ?? null);
-          setLoading(false);
+        if (!active) return;
+        const nextSession = data?.session ?? null;
+        setSession(nextSession);
+        setLoading(false);
+        if (nextSession?.user?.id) {
+          fetchLiveRoles(nextSession);
+        } else {
+          setRoles([]);
+          setRolesLoading(false);
         }
       })
       .catch(() => {
-        if (active) setLoading(false);
+        if (active) {
+          setLoading(false);
+          setRolesLoading(false);
+        }
       });
 
     const { data: subscription } = supabase.auth.onAuthStateChange((event, nextSession) => {
       if (!active) return;
       setSession(nextSession ?? null);
+      if (nextSession?.user?.id) {
+        fetchLiveRoles(nextSession);
+      } else {
+        setRoles([]);
+        setRolesLoading(false);
+      }
       if (event === "PASSWORD_RECOVERY") {
         setRecoveryMode(true);
         setAuthLinkError(null);
@@ -107,7 +174,15 @@ export function AuthProvider({ children }) {
     const handleStorage = (event) => {
       if (event.key !== SUPABASE_STORAGE_KEY) return;
       supabase.auth.getSession().then(({ data }) => {
-        if (active) setSession(data?.session ?? null);
+        if (!active) return;
+        const nextSession = data?.session ?? null;
+        setSession(nextSession);
+        if (nextSession?.user?.id) {
+          fetchLiveRoles(nextSession);
+        } else {
+          setRoles([]);
+          setRolesLoading(false);
+        }
       });
     };
     window.addEventListener("storage", handleStorage);
@@ -117,7 +192,11 @@ export function AuthProvider({ children }) {
       subscription?.subscription?.unsubscribe();
       window.removeEventListener("storage", handleStorage);
     };
-  }, []);
+  }, [fetchLiveRoles]);
+
+  const refreshRoles = useCallback(async () => {
+    return fetchLiveRoles(session);
+  }, [fetchLiveRoles, session]);
 
   const signIn = useCallback(async (email, password) => {
     if (!supabase) {
@@ -132,6 +211,7 @@ export function AuthProvider({ children }) {
   const signOut = useCallback(async () => {
     if (!supabase) return { error: null };
     setRecoveryMode(false);
+    setRoles([]);
     return supabase.auth.signOut();
   }, []);
 
@@ -164,11 +244,21 @@ export function AuthProvider({ children }) {
     setAuthLinkError(null);
   }, []);
 
+  const isAdmin = roles.includes("admin");
+  const isEditor = roles.includes("editor");
+  const canAccessAdminPanel = Boolean(session?.user && (isAdmin || isEditor));
+
   const value = useMemo(
     () => ({
       session,
       user: session?.user ?? null,
       loading,
+      roles,
+      rolesLoading,
+      isAdmin,
+      isEditor,
+      canAccessAdminPanel,
+      refreshRoles,
       recoveryMode,
       authLinkError,
       isConfigured: isSupabaseConfigured,
@@ -181,6 +271,12 @@ export function AuthProvider({ children }) {
     [
       session,
       loading,
+      roles,
+      rolesLoading,
+      isAdmin,
+      isEditor,
+      canAccessAdminPanel,
+      refreshRoles,
       recoveryMode,
       authLinkError,
       signIn,

@@ -526,11 +526,16 @@ export default function HemerotecaSection() {
                   {post.description}
                 </Text>
 
-                {post.results_url && (
-                  <Text size="xs" c="green" lineClamp={1}>
-                    <IconExternalLink size={12} style={{ verticalAlign: "middle", marginRight: 4 }} />
-                    {post.results_label || post.results_url}
-                  </Text>
+                {post.results_url && isSafeHttpUrl(post.results_url) && (
+                  <a
+                    href={post.results_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="admin-ext-link"
+                  >
+                    <IconExternalLink size={13} aria-hidden="true" />
+                    <span>{post.results_label || post.results_url}</span>
+                  </a>
                 )}
 
                 <Divider my={2} />
@@ -667,21 +672,23 @@ export default function HemerotecaSection() {
                 label={t("Slug (URL)")}
                 required
                 value={form.slug}
-                onChange={(e) =>
+                onChange={(e) => {
+                  const value = e.currentTarget.value;
                   setForm((prev) => ({
                     ...prev,
-                    slug: e.currentTarget.value,
+                    slug: value,
                     slugTouched: true,
-                  }))
-                }
+                  }));
+                }}
               />
               <TextInput
                 label={t("Fecha del evento (opcional)")}
                 type="date"
                 value={form.event_date}
-                onChange={(e) =>
-                  setForm((prev) => ({ ...prev, event_date: e.currentTarget.value }))
-                }
+                onChange={(e) => {
+                  const value = e.currentTarget.value;
+                  setForm((prev) => ({ ...prev, event_date: value }));
+                }}
               />
             </Group>
 
@@ -691,9 +698,10 @@ export default function HemerotecaSection() {
               minRows={3}
               maxLength={2000}
               value={form.description}
-              onChange={(e) =>
-                setForm((prev) => ({ ...prev, description: e.currentTarget.value }))
-              }
+              onChange={(e) => {
+                const value = e.currentTarget.value;
+                setForm((prev) => ({ ...prev, description: value }));
+              }}
             />
 
             <Group grow align="flex-start">
@@ -701,18 +709,20 @@ export default function HemerotecaSection() {
                 label={t("Enlace a resultados (opcional)")}
                 placeholder="https://..."
                 value={form.results_url}
-                onChange={(e) =>
-                  setForm((prev) => ({ ...prev, results_url: e.currentTarget.value }))
-                }
+                onChange={(e) => {
+                  const value = e.currentTarget.value;
+                  setForm((prev) => ({ ...prev, results_url: value }));
+                }}
               />
               <TextInput
                 label={t("Texto del enlace (opcional)")}
                 placeholder={t("Ver resultados")}
                 maxLength={60}
                 value={form.results_label}
-                onChange={(e) =>
-                  setForm((prev) => ({ ...prev, results_label: e.currentTarget.value }))
-                }
+                onChange={(e) => {
+                  const value = e.currentTarget.value;
+                  setForm((prev) => ({ ...prev, results_label: value }));
+                }}
               />
             </Group>
 

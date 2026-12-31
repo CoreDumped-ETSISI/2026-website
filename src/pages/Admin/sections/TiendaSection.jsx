@@ -759,13 +759,14 @@ export default function TiendaSection() {
                 label={t("Slug (URL)")}
                 required
                 value={form.slug}
-                onChange={(e) =>
+                onChange={(e) => {
+                  const value = e.currentTarget.value;
                   setForm((prev) => ({
                     ...prev,
-                    slug: e.currentTarget.value,
+                    slug: value,
                     slugTouched: true,
-                  }))
-                }
+                  }));
+                }}
               />
               <NumberInput
                 label={t("Precio (€)")}
@@ -784,9 +785,10 @@ export default function TiendaSection() {
               minRows={3}
               maxLength={4000}
               value={form.description}
-              onChange={(e) =>
-                setForm((prev) => ({ ...prev, description: e.currentTarget.value }))
-              }
+              onChange={(e) => {
+                const value = e.currentTarget.value;
+                setForm((prev) => ({ ...prev, description: value }));
+              }}
             />
 
             <Group grow align="flex-start">
@@ -802,9 +804,10 @@ export default function TiendaSection() {
                 label={t("Texto alternativo de la foto")}
                 maxLength={240}
                 value={form.image_alt}
-                onChange={(e) =>
-                  setForm((prev) => ({ ...prev, image_alt: e.currentTarget.value }))
-                }
+                onChange={(e) => {
+                  const value = e.currentTarget.value;
+                  setForm((prev) => ({ ...prev, image_alt: value }));
+                }}
               />
             </Group>
 

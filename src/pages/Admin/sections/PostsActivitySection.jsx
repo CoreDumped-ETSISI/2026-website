@@ -46,6 +46,7 @@ import {
   uploadMedia,
 } from "../../../utils/services/adminApi";
 import { useT } from "../../../i18n/lang";
+import SafeMarkdown from "../../../components/ui/SafeMarkdown";
 
 function extractActivity(post) {
   if (!post?.activities) return null;
@@ -549,25 +550,29 @@ export default function PostsActivitySection({ category = "blog" }) {
                   </Text>
                 </div>
 
-                <Text size="sm" c="dimmed" lineClamp={3}>
-                  {post.body}
-                </Text>
+                <SafeMarkdown content={post.body} clamp />
 
                 {Array.isArray(post.tags) && post.tags.length > 0 && (
-                  <Group gap={4}>
+                  <Group gap={6}>
                     {post.tags.map((tag) => (
-                      <Badge key={tag} size="xs" variant="dot" color="gray">
+                      <span key={tag} className="admin-tag-chip">
+                        <span className="admin-tag-dot" aria-hidden="true" />
                         {tag}
-                      </Badge>
+                      </span>
                     ))}
                   </Group>
                 )}
 
-                {post.link_url && (
-                  <Text size="xs" c="green" lineClamp={1}>
-                    <IconExternalLink size={12} style={{ verticalAlign: "middle", marginRight: 4 }} />
-                    {post.link_label || post.link_url}
-                  </Text>
+                {post.link_url && isSafeHttpUrl(post.link_url) && (
+                  <a
+                    href={post.link_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="admin-ext-link"
+                  >
+                    <IconExternalLink size={13} aria-hidden="true" />
+                    <span>{post.link_label || post.link_url}</span>
+                  </a>
                 )}
 
                 <Divider my={2} />
@@ -583,7 +588,7 @@ export default function PostsActivitySection({ category = "blog" }) {
                       {t("Editar")}
                     </Button>
 
-                    {activity && (
+                    {hasRegistration && (
                       <Button
                         size="xs"
                         variant="light"
@@ -703,22 +708,24 @@ export default function PostsActivitySection({ category = "blog" }) {
               required
               description={t("Minúsculas, números y guiones. Ej: taller-rust-2026")}
               value={form.slug}
-              onChange={(e) =>
+              onChange={(e) => {
+                const value = e.currentTarget.value;
                 setForm((prev) => ({
                   ...prev,
-                  slug: e.currentTarget.value,
+                  slug: value,
                   slugTouched: true,
-                }))
-              }
+                }));
+              }}
             />
 
             <TextInput
               label={t("Subtítulo (en cursiva / guiño, opcional)")}
               maxLength={220}
               value={form.subtitle}
-              onChange={(e) =>
-                setForm((prev) => ({ ...prev, subtitle: e.currentTarget.value }))
-              }
+              onChange={(e) => {
+                const value = e.currentTarget.value;
+                setForm((prev) => ({ ...prev, subtitle: value }));
+              }}
             />
 
             <Textarea
@@ -728,9 +735,10 @@ export default function PostsActivitySection({ category = "blog" }) {
               autosize
               maxRows={12}
               value={form.body}
-              onChange={(e) =>
-                setForm((prev) => ({ ...prev, body: e.currentTarget.value }))
-              }
+              onChange={(e) => {
+                const value = e.currentTarget.value;
+                setForm((prev) => ({ ...prev, body: value }));
+              }}
             />
 
             <Group grow align="flex-start">
@@ -738,18 +746,20 @@ export default function PostsActivitySection({ category = "blog" }) {
                 label={t("Enlace de botón (opcional)")}
                 placeholder="https://..."
                 value={form.link_url}
-                onChange={(e) =>
-                  setForm((prev) => ({ ...prev, link_url: e.currentTarget.value }))
-                }
+                onChange={(e) => {
+                  const value = e.currentTarget.value;
+                  setForm((prev) => ({ ...prev, link_url: value }));
+                }}
               />
               <TextInput
                 label={t("Texto del botón (opcional)")}
                 placeholder={t("Ver más")}
                 maxLength={60}
                 value={form.link_label}
-                onChange={(e) =>
-                  setForm((prev) => ({ ...prev, link_label: e.currentTarget.value }))
-                }
+                onChange={(e) => {
+                  const value = e.currentTarget.value;
+                  setForm((prev) => ({ ...prev, link_label: value }));
+                }}
               />
             </Group>
 
@@ -757,9 +767,10 @@ export default function PostsActivitySection({ category = "blog" }) {
               label={t("Etiquetas (separadas por comas)")}
               placeholder="ctf, python, taller"
               value={form.tagsText}
-              onChange={(e) =>
-                setForm((prev) => ({ ...prev, tagsText: e.currentTarget.value }))
-              }
+              onChange={(e) => {
+                const value = e.currentTarget.value;
+                setForm((prev) => ({ ...prev, tagsText: value }));
+              }}
             />
 
             <Group grow align="flex-start">
@@ -775,18 +786,20 @@ export default function PostsActivitySection({ category = "blog" }) {
                 label={t("Texto alternativo de la imagen")}
                 maxLength={240}
                 value={form.image_alt}
-                onChange={(e) =>
-                  setForm((prev) => ({ ...prev, image_alt: e.currentTarget.value }))
-                }
+                onChange={(e) => {
+                  const value = e.currentTarget.value;
+                  setForm((prev) => ({ ...prev, image_alt: value }));
+                }}
               />
             </Group>
 
             <Switch
               label={t("Fijar tarjeta al inicio")}
               checked={form.is_pinned}
-              onChange={(e) =>
-                setForm((prev) => ({ ...prev, is_pinned: e.currentTarget.checked }))
-              }
+              onChange={(e) => {
+                const checked = e.currentTarget.checked;
+                setForm((prev) => ({ ...prev, is_pinned: checked }));
+              }}
             />
 
             <Divider label={t("Inscripción a la actividad")} labelPosition="left" my="xs" />
@@ -794,13 +807,14 @@ export default function PostsActivitySection({ category = "blog" }) {
             <Switch
               label={t("¿La gente se puede apuntar a esta actividad?")}
               checked={form.registration_enabled}
-              onChange={(e) =>
+              onChange={(e) => {
+                const checked = e.currentTarget.checked;
                 setForm((prev) => ({
                   ...prev,
-                  registration_enabled: e.currentTarget.checked,
-                  max_participants: prev.max_participants || 20,
-                }))
-              }
+                  registration_enabled: checked,
+                  max_participants: checked ? prev.max_participants || 20 : prev.max_participants,
+                }));
+              }}
             />
 
             {form.registration_enabled && (
@@ -821,18 +835,20 @@ export default function PostsActivitySection({ category = "blog" }) {
                     label={t("Fecha y hora (opcional)")}
                     type="datetime-local"
                     value={form.starts_at}
-                    onChange={(e) =>
-                      setForm((prev) => ({ ...prev, starts_at: e.currentTarget.value }))
-                    }
+                    onChange={(e) => {
+                      const value = e.currentTarget.value;
+                      setForm((prev) => ({ ...prev, starts_at: value }));
+                    }}
                   />
                   <TextInput
                     label={t("Ubicación (opcional)")}
                     placeholder="Aula 3001 / Sala Core Dumped"
                     maxLength={200}
                     value={form.location}
-                    onChange={(e) =>
-                      setForm((prev) => ({ ...prev, location: e.currentTarget.value }))
-                    }
+                    onChange={(e) => {
+                      const value = e.currentTarget.value;
+                      setForm((prev) => ({ ...prev, location: value }));
+                    }}
                   />
                 </Group>
               </Stack>

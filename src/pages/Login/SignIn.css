@@ -7,6 +7,16 @@
   max-width: 520px;
 }
 
+.login-shell--account {
+  max-width: 980px;
+}
+
+.account-windows-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
 .login-window-body {
   display: flex;
   flex-direction: column;
@@ -207,6 +217,132 @@
 .login-session-label {
   color: var(--text-muted);
   font-size: 0.75rem;
+}
+
+.login-session-box--row {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.login-session-identity {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* ---------- Panel de actividad en Mi cuenta ---------- */
+
+.account-panel-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  padding: 1.35rem 1.45rem;
+}
+
+.account-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.account-empty-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 1.1rem;
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+
+.account-items-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.account-item-card {
+  display: flex;
+  align-items: center;
+  gap: 0.95rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+  flex-wrap: wrap;
+}
+
+.account-item-thumb {
+  width: 60px;
+  height: 60px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.account-item-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.account-item-main {
+  flex: 1 1 240px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.account-item-link {
+  color: var(--text);
+  font-weight: 700;
+  font-size: 0.95rem;
+  text-decoration: none;
+}
+
+.account-item-link:hover {
+  color: var(--accent);
+}
+
+.account-item-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.account-item-aside {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.35rem;
+  margin-left: auto;
+}
+
+@media (max-width: 40em) {
+  .account-panel-body {
+    padding: 1rem;
+  }
+
+  .account-item-aside {
+    align-items: flex-start;
+    margin-left: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

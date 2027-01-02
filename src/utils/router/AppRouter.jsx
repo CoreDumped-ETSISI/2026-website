@@ -7,6 +7,8 @@ import {
     ConocenosSkeleton,
     ContactoPageSkeleton,
     DelayedBlock,
+    HemerotecaPageSkeleton,
+    PostsPageSkeleton,
     SignInPageSkeleton,
     TablonPageSkeleton,
     TiendaPageSkeleton,
@@ -27,6 +29,9 @@ function lazyPage(importer) {
 }
 
 const Conocenos = lazyPage(() => import("../../pages/Conocenos/Conocenos"));
+const Academies = lazyPage(() => import("../../pages/Academies/Academies"));
+const Blog = lazyPage(() => import("../../pages/Blog/Blog"));
+const Hemeroteca = lazyPage(() => import("../../pages/Hemeroteca/Hemeroteca"));
 const Tienda = lazyPage(() => import("../../pages/Tienda/Tienda"));
 const Tablon = lazyPage(() => import("../../pages/Tablon/Tablon"));
 const Contacto = lazyPage(() => import("../../pages/Contacto/Contacto"));
@@ -47,7 +52,14 @@ export default function AppRouter() {
             <Routes>
                 <Route element={<MainLayout />}>
                     <Route index element={withSkeleton(<Conocenos />, <ConocenosSkeleton />)} />
+                    <Route path="/academies" element={withSkeleton(<Academies />, <PostsPageSkeleton />)} />
+                    <Route path="/academies/:slug" element={withSkeleton(<Academies />, <PostsPageSkeleton />)} />
+                    <Route path="/blog" element={withSkeleton(<Blog />, <PostsPageSkeleton />)} />
+                    <Route path="/blog/:slug" element={withSkeleton(<Blog />, <PostsPageSkeleton />)} />
+                    <Route path="/hemeroteca" element={withSkeleton(<Hemeroteca />, <HemerotecaPageSkeleton />)} />
+                    <Route path="/hemeroteca/:slug" element={withSkeleton(<Hemeroteca />, <HemerotecaPageSkeleton />)} />
                     <Route path="/tienda" element={withSkeleton(<Tienda />, <TiendaPageSkeleton />)} />
+                    <Route path="/tienda/:slug" element={withSkeleton(<Tienda />, <TiendaPageSkeleton />)} />
                     <Route path="/tablon" element={withSkeleton(<Tablon />, <TablonPageSkeleton />)} />
                     <Route path="/contacto" element={withSkeleton(<Contacto />, <ContactoPageSkeleton />)} />
                     <Route path="/login" element={withSkeleton(<SignIn />, <SignInPageSkeleton />)} />

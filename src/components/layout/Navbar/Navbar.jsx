@@ -253,6 +253,7 @@ export default function Navbar() {
                             component={Link}
                             to="/"
                             label={t("Inicio")}
+                            color="green"
                             active={isHomeActive}
                             aria-current={isHomeActive ? "page" : undefined}
                             onClick={close}
@@ -260,6 +261,7 @@ export default function Navbar() {
 
                         <NavLink
                             label={t("Comunidad")}
+                            color="green"
                             defaultOpened={isCommunityActive}
                             childrenOffset={16}
                         >
@@ -272,6 +274,7 @@ export default function Navbar() {
                                         component={Link}
                                         to={item.path}
                                         label={t(item.label)}
+                                        color="green"
                                         leftSection={<Icon size={16} stroke={1.7} />}
                                         active={active}
                                         aria-current={active ? "page" : undefined}
@@ -289,6 +292,7 @@ export default function Navbar() {
                                     component={Link}
                                     to={link.path}
                                     label={t(link.label)}
+                                    color="green"
                                     active={active}
                                     aria-current={active ? "page" : undefined}
                                     onClick={close}
@@ -301,6 +305,7 @@ export default function Navbar() {
                                 component={Link}
                                 to="/admin"
                                 label={t("Admin")}
+                                color="green"
                                 active={location.pathname.startsWith("/admin")}
                                 aria-current={location.pathname.startsWith("/admin") ? "page" : undefined}
                                 onClick={close}
@@ -311,6 +316,7 @@ export default function Navbar() {
                                 component={Link}
                                 to="/login"
                                 label={t("Mi cuenta")}
+                                color="green"
                                 active={location.pathname === "/login"}
                                 aria-current={location.pathname === "/login" ? "page" : undefined}
                                 onClick={close}

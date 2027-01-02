@@ -207,7 +207,8 @@
 
 .post-modal-cover {
   width: 100%;
-  max-height: 360px;
+  height: 280px;
+  flex-shrink: 0;
   border-radius: 10px;
   overflow: hidden;
   border: 1px solid var(--border);

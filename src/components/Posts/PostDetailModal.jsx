@@ -122,7 +122,7 @@ export default function PostDetailModal({
               <SkeletonImage
                 src={coverUrl}
                 alt={post.image_alt || title}
-                height={320}
+                height="100%"
                 width="100%"
                 fit="cover"
               />

@@ -22,7 +22,7 @@ const links = [
 
 export default function Navbar() {
     const { lang, setLang, t } = useLang();
-    const { user } = useAuth();
+    const { user, canAccessAdminPanel } = useAuth();
     const [opened, { toggle, close }] = useDisclosure(false);
     const location = useLocation();
     const computed = useComputedColorScheme("light");
@@ -96,6 +96,18 @@ export default function Navbar() {
                                 </Anchor>
                             );
                         })}
+                        {canAccessAdminPanel && (
+                            <Anchor
+                                component={Link}
+                                to="/admin"
+                                c={location.pathname.startsWith("/admin") ? "green.8" : "var(--text)"}
+                                fw={location.pathname.startsWith("/admin") ? 700 : 400}
+                                underline="never"
+                                aria-current={location.pathname.startsWith("/admin") ? "page" : undefined}
+                            >
+                                {t("Admin")}
+                            </Anchor>
+                        )}
                         {user ? (
                             <Anchor
                                 component={Link}
@@ -155,6 +167,16 @@ export default function Navbar() {
                                 />
                             );
                         })}
+                        {canAccessAdminPanel && (
+                            <NavLink
+                                component={Link}
+                                to="/admin"
+                                label={t("Admin")}
+                                active={location.pathname.startsWith("/admin")}
+                                aria-current={location.pathname.startsWith("/admin") ? "page" : undefined}
+                                onClick={close}
+                            />
+                        )}
                         {user ? (
                             <NavLink
                                 component={Link}

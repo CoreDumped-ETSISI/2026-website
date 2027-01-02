@@ -489,12 +489,12 @@ export default function Tienda() {
               <Window title="tienda@coredumped.es">
                 <ul className="terminal-log">
                   <li className="is-cmd">
-                    <span>$</span>
-                    <span>ls -la /tienda</span>
+                    <span aria-hidden="true">$</span>
+                    ls -la /tienda
                   </li>
                   <li className="is-out">
-                    <span>&gt;</span>
-                    <span>{t("Todavía no hay productos activos en la Tienda.")}</span>
+                    <span aria-hidden="true">&gt;</span>
+                    {t("Todavía no hay productos activos en la Tienda.")}
                   </li>
                 </ul>
               </Window>

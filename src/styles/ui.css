@@ -264,8 +264,9 @@
     animation: ui-fade-in 0.3s ease both;
 }
 
-.terminal-log li>span {
+.terminal-log li>span:first-child {
     width: 1ch;
+    flex-shrink: 0;
     color: var(--text-muted);
 }
 
@@ -273,7 +274,7 @@
     color: var(--text-muted);
 }
 
-.terminal-log :is(.is-cmd, .is-ok)>span,
+.terminal-log :is(.is-cmd, .is-ok)>span:first-child,
 .terminal-log .is-info {
     color: var(--accent);
 }

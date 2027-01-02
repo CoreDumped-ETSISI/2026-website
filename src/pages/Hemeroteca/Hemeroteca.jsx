@@ -182,12 +182,12 @@ export default function Hemeroteca() {
           <Window title="hemeroteca@coredumped.es">
             <ul className="terminal-log">
               <li className="is-cmd">
-                <span>$</span>
-                <span>ls -la /hemeroteca</span>
+                <span aria-hidden="true">$</span>
+                ls -la /hemeroteca
               </li>
               <li className="is-out">
-                <span>&gt;</span>
-                <span>{t("Todavía no hay álbumes publicados en la Hemeroteca.")}</span>
+                <span aria-hidden="true">&gt;</span>
+                {t("Todavía no hay álbumes publicados en la Hemeroteca.")}
               </li>
             </ul>
           </Window>

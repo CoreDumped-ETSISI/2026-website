@@ -321,12 +321,12 @@ export default function PostsFeedPage({ category = "blog", basePath = "blog" }) 
           <Window title={copy.windowTitle}>
             <ul className="terminal-log">
               <li className="is-cmd">
-                <span>$</span>
-                <span>ls -la /{basePath}</span>
+                <span aria-hidden="true">$</span>
+                ls -la /{basePath}
               </li>
               <li className="is-out">
-                <span>&gt;</span>
-                <span>{t(copy.emptyMessage)}</span>
+                <span aria-hidden="true">&gt;</span>
+                {t(copy.emptyMessage)}
               </li>
             </ul>
           </Window>

@@ -21,6 +21,7 @@ import SafeMarkdown from "../ui/SafeMarkdown";
 import { SkeletonImage } from "../../common/Loading/Loading";
 import { useLang } from "../../i18n/lang";
 import {
+  encodeSlug,
   formatDateOnlyLocale,
   formatDateTimeLocale,
   getLocalizedField,
@@ -74,7 +75,7 @@ export default function PostDetailModal({
 
   const handleCopyLink = async () => {
     try {
-      const shareUrl = `${window.location.origin}/${basePath}/${post.slug}`;
+      const shareUrl = `${window.location.origin}/${basePath}/${encodeSlug(post.slug)}`;
       await navigator.clipboard.writeText(shareUrl);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
@@ -263,7 +264,7 @@ export default function PostDetailModal({
                       ) : !user ? (
                         <Button
                           component={Link}
-                          to={`/login?redirect=${encodeURIComponent(`/${basePath}/${post.slug}`)}`}
+                          to={`/login?redirect=${encodeURIComponent(`/${basePath}/${encodeSlug(post.slug)}`)}`}
                           color="green"
                           leftSection={<IconLogin size={16} />}
                         >

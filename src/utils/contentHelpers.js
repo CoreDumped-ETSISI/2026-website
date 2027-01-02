@@ -12,6 +12,18 @@ export function isSafeHttpUrl(raw) {
   }
 }
 
+const ALLOWED_PUBLIC_BUCKETS = new Set([
+  "blog-media",
+  "hemeroteca-media",
+  "store-media",
+]);
+
+const SAFE_STORAGE_PATH_RE = /^[a-zA-Z0-9][a-zA-Z0-9._/-]*$/;
+
+export function encodeSlug(slug) {
+  return encodeURIComponent(String(slug || "").trim());
+}
+
 export function encodeStoragePath(storagePath) {
   return String(storagePath || "")
     .split("/")
@@ -21,26 +33,22 @@ export function encodeStoragePath(storagePath) {
 
 /**
  * Construye una URL pública de Storage o de transformación al vuelo con imgproxy.
- * Si `storagePath` ya es una URL absoluta, relativa o data URI, se devuelve tal cual.
+ * Valida bucket en allowlist y rechaza rutas absolutas, esquemas externos o path traversal.
  */
 export function getPublicMediaUrl(bucket, storagePath, { width = null, quality = 82 } = {}) {
+  if (!ALLOWED_PUBLIC_BUCKETS.has(bucket)) return null;
   if (!storagePath || typeof storagePath !== "string") return null;
   const trimmed = storagePath.trim();
-  if (!trimmed) return null;
-
-  if (
-    /^https?:\/\//i.test(trimmed) ||
-    trimmed.startsWith("/") ||
-    trimmed.startsWith("data:")
-  ) {
-    return trimmed;
-  }
+  if (!trimmed || trimmed.includes("..") || trimmed.includes("\\")) return null;
+  if (!SAFE_STORAGE_PATH_RE.test(trimmed)) return null;
 
   const encoded = encodeStoragePath(trimmed);
   if (width && Number(width) > 0) {
+    const safeWidth = Math.min(2048, Math.max(32, Math.round(Number(width))));
+    const safeQuality = Math.min(100, Math.max(20, Math.round(Number(quality) || 82)));
     const params = new URLSearchParams({
-      width: String(Math.round(Number(width))),
-      quality: String(Math.round(Number(quality) || 82)),
+      width: String(safeWidth),
+      quality: String(safeQuality),
     });
     return `${SUPABASE_URL}/storage/v1/render/image/public/${bucket}/${encoded}?${params.toString()}`;
   }

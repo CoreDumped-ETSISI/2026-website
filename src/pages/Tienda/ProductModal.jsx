@@ -25,6 +25,7 @@ import Window from "../../components/ui/Window";
 import { SkeletonImage } from "../../common/Loading/Loading";
 import { useLang } from "../../i18n/lang";
 import {
+  encodeSlug,
   formatPriceEur,
   getLocalizedField,
   getPublicMediaUrl,
@@ -95,7 +96,7 @@ export default function ProductModal({
 
   const handleCopyLink = async () => {
     try {
-      const shareUrl = `${window.location.origin}/tienda/${product.slug}`;
+      const shareUrl = `${window.location.origin}/tienda/${encodeSlug(product.slug)}`;
       await navigator.clipboard.writeText(shareUrl);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
@@ -286,7 +287,7 @@ export default function ProductModal({
                     ) : !user ? (
                       <Button
                         component={Link}
-                        to={`/login?redirect=${encodeURIComponent(`/tienda/${product.slug}`)}`}
+                        to={`/login?redirect=${encodeURIComponent(`/tienda/${encodeSlug(product.slug)}`)}`}
                         color="green"
                         leftSection={<IconLogin size={16} />}
                       >

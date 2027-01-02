@@ -27,6 +27,7 @@ import {
 import Window from "../../components/ui/Window";
 import { useLang } from "../../i18n/lang";
 import {
+  encodeSlug,
   formatDateTimeLocale,
   formatPriceEur,
   getLocalizedField,
@@ -272,7 +273,7 @@ export default function AccountDashboard({ user }) {
                         </Badge>
                         {post?.slug ? (
                           <Link
-                            to={`/${basePath}/${post.slug}`}
+                            to={`/${basePath}/${encodeSlug(post.slug)}`}
                             className="account-item-link"
                           >
                             {title}
@@ -374,7 +375,7 @@ export default function AccountDashboard({ user }) {
                     <Group gap="xs" wrap="wrap">
                       {res.product?.slug ? (
                         <Link
-                          to={`/tienda/${res.product.slug}`}
+                          to={`/tienda/${encodeSlug(res.product.slug)}`}
                           className="account-item-link"
                         >
                           {productName}

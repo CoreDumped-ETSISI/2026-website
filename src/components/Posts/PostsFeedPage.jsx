@@ -18,7 +18,7 @@ import PostDetailModal from "./PostDetailModal";
 import { PostsPageSkeleton, useDelayedLoading } from "../../common/Loading/Loading";
 import { useAuth } from "../../context/AuthContext";
 import { T, msg, useLang, usePageTitle } from "../../i18n/lang";
-import { getLocalizedField } from "../../utils/contentHelpers";
+import { encodeSlug, getLocalizedField } from "../../utils/contentHelpers";
 import {
   fetchMyActivityRegistrations,
   fetchPublishedPosts,
@@ -192,7 +192,7 @@ export default function PostsFeedPage({ category = "blog", basePath = "blog" }) 
   };
 
   const openPostModal = (post) => {
-    navigate(`/${basePath}/${post.slug}`, { preventScrollReset: true });
+    navigate(`/${basePath}/${encodeSlug(post.slug)}`, { preventScrollReset: true });
   };
 
   const closePostModal = () => {

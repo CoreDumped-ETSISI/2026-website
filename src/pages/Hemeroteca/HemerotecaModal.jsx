@@ -12,6 +12,7 @@ import {
 import Window from "../../components/ui/Window";
 import { useLang } from "../../i18n/lang";
 import {
+  encodeSlug,
   formatDateOnlyLocale,
   getLocalizedField,
   getPublicMediaUrl,
@@ -57,7 +58,7 @@ export default function HemerotecaModal({ post, opened, onClose }) {
 
   const handleCopyLink = async () => {
     try {
-      const shareUrl = `${window.location.origin}/hemeroteca/${post.slug}`;
+      const shareUrl = `${window.location.origin}/hemeroteca/${encodeSlug(post.slug)}`;
       await navigator.clipboard.writeText(shareUrl);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);

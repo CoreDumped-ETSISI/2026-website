@@ -18,7 +18,7 @@ import {
 } from "../../common/Loading/Loading";
 import { useAuth } from "../../context/AuthContext";
 import { T, msg, useLang, usePageTitle } from "../../i18n/lang";
-import { getLocalizedField } from "../../utils/contentHelpers";
+import { encodeSlug, getLocalizedField } from "../../utils/contentHelpers";
 import { fetchPublishedHemeroteca } from "../../utils/services/publicContent";
 import "./Hemeroteca.css";
 
@@ -107,7 +107,7 @@ export default function Hemeroteca() {
   const hasFilters = Boolean(search.trim() || selectedYear !== "all");
 
   const openModal = (post) => {
-    navigate(`/hemeroteca/${post.slug}`, { preventScrollReset: true });
+    navigate(`/hemeroteca/${encodeSlug(post.slug)}`, { preventScrollReset: true });
   };
 
   const closeModal = () => {

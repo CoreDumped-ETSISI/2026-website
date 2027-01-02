@@ -34,6 +34,7 @@ import {
 import { useAuth } from "../../context/AuthContext";
 import { T, msg, useLang, usePageTitle } from "../../i18n/lang";
 import {
+  encodeSlug,
   formatDateTimeLocale,
   formatPriceEur,
   getLocalizedField,
@@ -147,7 +148,7 @@ export default function Tienda() {
   const hasFilters = Boolean(search.trim() || onlyInStock);
 
   const openProductModal = (product) => {
-    navigate(`/tienda/${product.slug}`, { preventScrollReset: true });
+    navigate(`/tienda/${encodeSlug(product.slug)}`, { preventScrollReset: true });
   };
 
   const closeProductModal = () => {
@@ -431,7 +432,7 @@ export default function Tienda() {
                             <Group gap="xs" wrap="wrap">
                               {res.product?.slug ? (
                                 <Link
-                                  to={`/tienda/${res.product.slug}`}
+                                  to={`/tienda/${encodeSlug(res.product.slug)}`}
                                   className="tienda-reservation-link"
                                 >
                                   {productName}

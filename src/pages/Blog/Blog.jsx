@@ -1,5 +1,5 @@
-import { PostsPageSkeleton } from "../../common/Loading/Loading";
+import PostsFeedPage from "../../components/Posts/PostsFeedPage";
 
 export default function Blog() {
-  return <PostsPageSkeleton />;
+  return <PostsFeedPage category="blog" basePath="blog" />;
 }

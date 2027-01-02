@@ -1,22 +1,3 @@
-import {Button, Card, Dialog, Text, Title} from "@mantine/core";
+import PostCard from "../../Posts/PostCard";
 
-function Post() {
-    return (
-        <>
-            <Dialog>
-
-            </Dialog>
-            <Card>
-                <Card.Section>
-
-                </Card.Section>
-                <Title></Title>
-                <Text></Text>
-                <Text></Text>
-                <Button></Button>
-            </Card>
-        </>
-    );
-
-}
-export default Post;
+export default PostCard;

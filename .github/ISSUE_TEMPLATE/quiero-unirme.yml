@@ -1,0 +1,52 @@
+name: Quiero unirme
+description: Solicita entrar en el equipo del proyecto.
+title: "[Quiero unirme] "
+labels: ["quiero-unirme"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ¡Gracias por tu interés! El responsable del proyecto te contestará aquí o por Discord.
+        No hace falta saberlo todo: muchos proyectos buscan gente con ganas de aprender.
+  - type: input
+    id: nombre
+    attributes:
+      label: Nombre
+    validations:
+      required: true
+  - type: input
+    id: discord
+    attributes:
+      label: Usuario de Discord
+      placeholder: "@usuario"
+    validations:
+      required: true
+  - type: textarea
+    id: aportar
+    attributes:
+      label: Qué te gustaría hacer en el proyecto
+      description: Qué te interesa, qué sabes hacer o qué quieres aprender (backend, soldar, entrenar modelos…).
+    validations:
+      required: true
+  - type: dropdown
+    id: experiencia
+    attributes:
+      label: Experiencia con las tecnologías del proyecto
+      options:
+        - Principiante
+        - Intermedio
+        - Avanzado
+    validations:
+      required: true
+  - type: input
+    id: disponibilidad
+    attributes:
+      label: Disponibilidad aproximada
+      placeholder: "3 horas a la semana, sobre todo tardes"
+  - type: checkboxes
+    id: leido
+    attributes:
+      label: Antes de enviar
+      options:
+        - label: He leído el README y el CONTRIBUTING del proyecto.
+          required: true

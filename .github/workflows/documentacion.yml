@@ -1,0 +1,34 @@
+name: Documentación
+
+# Comprueba la checklist de revisión del Estándar de Documentación (apartado 10).
+# El resultado sale como una tabla en el resumen de cada ejecución
+# (Actions › Documentación › la ejecución que quieras ver).
+#
+# Por defecto solo informa. Para que falle cuando no se cumple un nivel, crea la
+# variable de repositorio NIVEL_DOCUMENTACION (Settings › Secrets and variables ›
+# Actions › Variables) con el valor 1 (Activo) o 2 (Cierre).
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: read
+
+jobs:
+  comprobar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0   # historial completo y etiquetas de versión
+
+      - name: Comprobar la documentación
+        env:
+          NIVEL_DOCUMENTACION: ${{ vars.NIVEL_DOCUMENTACION || '0' }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: bash .github/scripts/comprobar-documentacion.sh

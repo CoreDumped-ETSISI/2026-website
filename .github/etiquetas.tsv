@@ -1,0 +1,10 @@
+# Etiquetas comunes de Core Dumped (Estándar de Documentación, apartado 5.2).
+# Formato: nombre<TAB>color<TAB>descripción. Las usan el workflow «Inicializar proyecto» y la comprobación de documentación.
+good first issue	7057ff	Tarea pequeña y bien explicada, ideal para alguien que acaba de llegar
+help wanted	008672	El equipo necesita ayuda; los colaboradores son bienvenidos
+bug	d73a4a	Algo no funciona como debería
+mejora	a2eeef	Nueva funcionalidad o mejora de algo que ya existe
+documentación	0075ca	Falta o hay que corregir documentación
+duda	d876e3	Pregunta o decisión pendiente de discutir
+bloqueado	b60205	No se puede avanzar hasta que se resuelva otra cosa
+quiero-unirme	0e8a16	Solicitud para entrar en el equipo

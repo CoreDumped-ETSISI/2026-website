@@ -21,6 +21,7 @@ import {
   IconSchool,
   IconShoppingBag,
   IconUserMinus,
+  IconX,
 } from "@tabler/icons-react";
 
 import Window from "../../components/ui/Window";
@@ -32,6 +33,7 @@ import {
   getPublicMediaUrl,
 } from "../../utils/contentHelpers";
 import {
+  cancelMyStoreReservation,
   fetchMyAccountRegistrations,
   fetchMyStoreReservations,
   unregisterFromActivity,
@@ -59,6 +61,9 @@ export default function AccountDashboard({ user }) {
 
   const [cancelTarget, setCancelTarget] = useState(null);
   const [cancelling, setCancelling] = useState(false);
+
+  const [cancelReservationTarget, setCancelReservationTarget] = useState(null);
+  const [cancellingReservation, setCancellingReservation] = useState(false);
 
   const loadAccountData = useCallback(async () => {
     if (!user?.id) return;
@@ -102,6 +107,32 @@ export default function AccountDashboard({ user }) {
       setError(err.message || t("No se pudo cancelar la inscripción."));
     } finally {
       setCancelling(false);
+    }
+  };
+
+  const handleConfirmCancelReservation = async () => {
+    if (!cancelReservationTarget) return;
+    setCancellingReservation(true);
+    setError("");
+    setNotice("");
+    try {
+      await cancelMyStoreReservation(cancelReservationTarget.id);
+      const nowIso = new Date().toISOString();
+      setReservations((prev) =>
+        prev.map((item) =>
+          item.id === cancelReservationTarget.id
+            ? { ...item, status: "cancelled", resolved_at: nowIso }
+            : item
+        )
+      );
+      setNotice(
+        t("Has cancelado tu reserva y las unidades vuelven a estar disponibles.")
+      );
+      setCancelReservationTarget(null);
+    } catch (err) {
+      setError(err.message || t("No se pudo cancelar la reserva."));
+    } finally {
+      setCancellingReservation(false);
     }
   };
 
@@ -381,6 +412,17 @@ export default function AccountDashboard({ user }) {
                     <Text fw={700} size="sm" c="green" ff="monospace">
                       {formatPriceEur(totalCents, lang)}
                     </Text>
+                    {res.status === "pending" && (
+                      <Button
+                        size="compact-xs"
+                        color="red"
+                        variant="subtle"
+                        leftSection={<IconX size={13} />}
+                        onClick={() => setCancelReservationTarget(res)}
+                      >
+                        {t("Cancelar reserva")}
+                      </Button>
+                    )}
                   </div>
                 </div>
               );
@@ -419,6 +461,45 @@ export default function AccountDashboard({ user }) {
               onClick={handleConfirmUnregister}
             >
               {t("Cancelar inscripción")}
+            </Button>
+          </Group>
+        </Stack>
+      </Modal>
+
+      <Modal
+        opened={Boolean(cancelReservationTarget)}
+        onClose={() => !cancellingReservation && setCancelReservationTarget(null)}
+        title={t("Cancelar reserva")}
+        centered
+      >
+        <Stack gap="md">
+          <Text size="sm">
+            {t("¿Seguro que quieres cancelar tu reserva de")}{" "}
+            <strong>
+              {cancelReservationTarget?.product
+                ? getLocalizedField(cancelReservationTarget.product, "name", lang)
+                : t("este producto")}
+            </strong>
+            {cancelReservationTarget?.variant?.label
+              ? ` (${cancelReservationTarget.variant.label} × ${cancelReservationTarget.quantity})`
+              : ""}
+            ?{" "}
+            {t("Las unidades volverán a estar disponibles en la Tienda.")}
+          </Text>
+          <Group justify="flex-end">
+            <Button
+              variant="default"
+              disabled={cancellingReservation}
+              onClick={() => setCancelReservationTarget(null)}
+            >
+              {t("Mantener reserva")}
+            </Button>
+            <Button
+              color="red"
+              loading={cancellingReservation}
+              onClick={handleConfirmCancelReservation}
+            >
+              {t("Cancelar reserva")}
             </Button>
           </Group>
         </Stack>

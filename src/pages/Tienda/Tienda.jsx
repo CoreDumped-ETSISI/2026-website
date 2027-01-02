@@ -6,17 +6,21 @@ import {
   Button,
   Container,
   Group,
+  Modal,
+  Stack,
   Switch,
   Text,
   TextInput,
 } from "@mantine/core";
 import {
   IconAlertCircle,
+  IconCheck,
   IconLogin,
   IconPhoto,
   IconRefresh,
   IconRotateClockwise,
   IconSearch,
+  IconX,
 } from "@tabler/icons-react";
 
 import TerminalTypingTitle from "../../components/Animaciones/TerminalTypingTitle";
@@ -36,6 +40,7 @@ import {
   getPublicMediaUrl,
 } from "../../utils/contentHelpers";
 import {
+  cancelMyStoreReservation,
   createStoreReservation,
   fetchActiveStoreCatalog,
   fetchMyStoreReservations,
@@ -71,6 +76,11 @@ export default function Tienda() {
   const [submitting, setSubmitting] = useState(false);
   const [actionError, setActionError] = useState("");
   const [actionNotice, setActionNotice] = useState("");
+
+  const [cancelTarget, setCancelTarget] = useState(null);
+  const [cancelling, setCancelling] = useState(false);
+  const [reservationError, setReservationError] = useState("");
+  const [reservationNotice, setReservationNotice] = useState("");
 
   const { showSkeleton } = useDelayedLoading(loading);
 
@@ -176,6 +186,54 @@ export default function Tienda() {
       setActionError(err.message || t("No se pudo completar la reserva."));
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleConfirmCancelReservation = async () => {
+    if (!cancelTarget) return;
+    setCancelling(true);
+    setReservationError("");
+    setReservationNotice("");
+    try {
+      const result = await cancelMyStoreReservation(cancelTarget.id);
+      const nowIso = new Date().toISOString();
+
+      setMyReservations((prev) =>
+        prev.map((item) =>
+          item.id === cancelTarget.id
+            ? { ...item, status: "cancelled", resolved_at: nowIso }
+            : item
+        )
+      );
+
+      setProducts((prev) =>
+        prev.map((prod) => {
+          if (prod.id !== cancelTarget.product_id) return prod;
+          return {
+            ...prod,
+            variants: (prod.variants || []).map((v) =>
+              v.id === cancelTarget.variant_id
+                ? {
+                    ...v,
+                    stock:
+                      typeof result?.variant_stock_after === "number"
+                        ? result.variant_stock_after
+                        : Number(v.stock || 0) + Number(cancelTarget.quantity || 0),
+                  }
+                : v
+            ),
+          };
+        })
+      );
+
+      setReservationNotice(
+        t("Has cancelado tu reserva y las unidades vuelven a estar disponibles.")
+      );
+      setCancelTarget(null);
+    } catch (err) {
+      setReservationError(err.message || t("No se pudo cancelar la reserva."));
+    } finally {
+      setCancelling(false);
     }
   };
 
@@ -323,80 +381,109 @@ export default function Tienda() {
                   </div>
                 </Window>
               ) : (
-                <div className="tienda-reservations-list">
-                  {myReservations.map((res) => {
-                    const statusMeta = reservationStatusMeta(res.status, t);
-                    const productName = res.product
-                      ? getLocalizedField(res.product, "name", lang)
-                      : t("Producto");
-                    const thumbUrl = res.product?.image_path
-                      ? getPublicMediaUrl("store-media", res.product.image_path, {
-                          width: 200,
-                          quality: 80,
-                        })
-                      : null;
-                    const totalCents =
-                      Number(res.unit_price_cents || 0) * Number(res.quantity || 1);
+                <Stack gap="sm">
+                  {reservationError && (
+                    <Alert
+                      color="red"
+                      variant="light"
+                      icon={<IconAlertCircle size={16} />}
+                    >
+                      {reservationError}
+                    </Alert>
+                  )}
 
-                    return (
-                      <div key={res.id} className="tienda-reservation-card">
-                        <div className="tienda-reservation-thumb">
-                          {thumbUrl ? (
-                            <img
-                              src={thumbUrl}
-                              alt={res.product?.image_alt || productName}
-                              style={{ width: "100%", height: "100%", objectFit: "cover" }}
-                            />
-                          ) : (
-                            <IconPhoto size={20} stroke={1.5} />
-                          )}
-                        </div>
+                  {reservationNotice && (
+                    <Alert color="green" variant="light" icon={<IconCheck size={16} />}>
+                      {reservationNotice}
+                    </Alert>
+                  )}
 
-                        <div className="tienda-reservation-main">
-                          <Group gap="xs" wrap="wrap">
-                            {res.product?.slug ? (
-                              <Link
-                                to={`/tienda/${res.product.slug}`}
-                                className="tienda-reservation-link"
-                              >
-                                {productName}
-                              </Link>
+                  <div className="tienda-reservations-list">
+                    {myReservations.map((res) => {
+                      const statusMeta = reservationStatusMeta(res.status, t);
+                      const productName = res.product
+                        ? getLocalizedField(res.product, "name", lang)
+                        : t("Producto");
+                      const thumbUrl = res.product?.image_path
+                        ? getPublicMediaUrl("store-media", res.product.image_path, {
+                            width: 200,
+                            quality: 80,
+                          })
+                        : null;
+                      const totalCents =
+                        Number(res.unit_price_cents || 0) * Number(res.quantity || 1);
+
+                      return (
+                        <div key={res.id} className="tienda-reservation-card">
+                          <div className="tienda-reservation-thumb">
+                            {thumbUrl ? (
+                              <img
+                                src={thumbUrl}
+                                alt={res.product?.image_alt || productName}
+                                style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                              />
                             ) : (
-                              <Text fw={700}>{productName}</Text>
+                              <IconPhoto size={20} stroke={1.5} />
                             )}
-                            {res.variant?.label && (
-                              <Badge size="xs" variant="outline" color="gray" ff="monospace">
-                                {res.variant.label}
+                          </div>
+
+                          <div className="tienda-reservation-main">
+                            <Group gap="xs" wrap="wrap">
+                              {res.product?.slug ? (
+                                <Link
+                                  to={`/tienda/${res.product.slug}`}
+                                  className="tienda-reservation-link"
+                                >
+                                  {productName}
+                                </Link>
+                              ) : (
+                                <Text fw={700}>{productName}</Text>
+                              )}
+                              {res.variant?.label && (
+                                <Badge size="xs" variant="outline" color="gray" ff="monospace">
+                                  {res.variant.label}
+                                </Badge>
+                              )}
+                              <Badge size="xs" variant="light" color="gray" ff="monospace">
+                                x{res.quantity}
                               </Badge>
-                            )}
-                            <Badge size="xs" variant="light" color="gray" ff="monospace">
-                              x{res.quantity}
-                            </Badge>
-                          </Group>
+                            </Group>
 
-                          <Text size="xs" c="dimmed" ff="monospace">
-                            {formatDateTimeLocale(res.created_at, lang)}
-                          </Text>
-
-                          {res.notes && (
-                            <Text size="xs" c="dimmed" fs="italic">
-                              {res.notes}
+                            <Text size="xs" c="dimmed" ff="monospace">
+                              {formatDateTimeLocale(res.created_at, lang)}
                             </Text>
-                          )}
-                        </div>
 
-                        <div className="tienda-reservation-aside">
-                          <Badge color={statusMeta.color} variant="light" size="sm">
-                            {statusMeta.label}
-                          </Badge>
-                          <Text fw={700} size="sm" c="green" ff="monospace">
-                            {formatPriceEur(totalCents, lang)}
-                          </Text>
+                            {res.notes && (
+                              <Text size="xs" c="dimmed" fs="italic">
+                                {res.notes}
+                              </Text>
+                            )}
+                          </div>
+
+                          <div className="tienda-reservation-aside">
+                            <Badge color={statusMeta.color} variant="light" size="sm">
+                              {statusMeta.label}
+                            </Badge>
+                            <Text fw={700} size="sm" c="green" ff="monospace">
+                              {formatPriceEur(totalCents, lang)}
+                            </Text>
+                            {res.status === "pending" && (
+                              <Button
+                                size="compact-xs"
+                                color="red"
+                                variant="subtle"
+                                leftSection={<IconX size={13} />}
+                                onClick={() => setCancelTarget(res)}
+                              >
+                                {t("Cancelar reserva")}
+                              </Button>
+                            )}
+                          </div>
                         </div>
-                      </div>
-                    );
-                  })}
-                </div>
+                      );
+                    })}
+                  </div>
+                </Stack>
               )
             ) : !loading && products.length === 0 ? (
               <Window title="tienda@coredumped.es">
@@ -457,6 +544,43 @@ export default function Tienda() {
           actionNotice={actionNotice}
           onReserve={handleReserve}
         />
+
+        <Modal
+          opened={Boolean(cancelTarget)}
+          onClose={() => !cancelling && setCancelTarget(null)}
+          title={t("Cancelar reserva")}
+          centered
+        >
+          <Stack gap="md">
+            <Text size="sm">
+              {t("¿Seguro que quieres cancelar tu reserva de")}{" "}
+              <strong>
+                {cancelTarget?.product
+                  ? getLocalizedField(cancelTarget.product, "name", lang)
+                  : t("este producto")}
+              </strong>
+              {cancelTarget?.variant?.label ? ` (${cancelTarget.variant.label} × ${cancelTarget.quantity})` : ""}
+              ?{" "}
+              {t("Las unidades volverán a estar disponibles en la Tienda.")}
+            </Text>
+            <Group justify="flex-end">
+              <Button
+                variant="default"
+                disabled={cancelling}
+                onClick={() => setCancelTarget(null)}
+              >
+                {t("Mantener reserva")}
+              </Button>
+              <Button
+                color="red"
+                loading={cancelling}
+                onClick={handleConfirmCancelReservation}
+              >
+                {t("Cancelar reserva")}
+              </Button>
+            </Group>
+          </Stack>
+        </Modal>
       </Container>
     </section>
   );

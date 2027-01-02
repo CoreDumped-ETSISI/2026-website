@@ -246,6 +246,17 @@ export async function createStoreReservation({ variantId, quantity = 1, notes = 
   return data;
 }
 
+export async function cancelMyStoreReservation(reservationId) {
+  const client = requireSupabaseClient();
+  const { data, error } = await client.rpc("cancel_my_store_reservation", {
+    p_reservation_id: reservationId,
+  });
+  if (error) {
+    throw new Error(error.message || "No se pudo cancelar la reserva.");
+  }
+  return data;
+}
+
 /**
  * Reservas del usuario autenticado (usado tanto en /tienda como en /login "Mi cuenta").
  */

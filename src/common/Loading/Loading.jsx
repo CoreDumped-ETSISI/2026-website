@@ -419,12 +419,19 @@ export function ProductoCardSkeleton() {
   return (
     <Card withBorder radius="md" padding="md" className="core-product-skeleton-card" aria-hidden="true">
       <Card.Section>
-        <CoreSkeleton h={200} w="100%" radius={0} />
+        <CoreSkeleton h={210} w="100%" radius={0} />
       </Card.Section>
-      <CoreSkeleton h={22} w="65%" radius="sm" mt="md" />
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "0.85rem" }}>
+        <CoreSkeleton h={20} w="58%" radius="sm" />
+        <CoreSkeleton h={22} w={64} radius="xl" />
+      </div>
       <CoreSkeleton h={14} w="100%" radius="sm" mt="xs" />
       <CoreSkeleton h={14} w="78%" radius="sm" mt={6} />
-      <CoreSkeleton h={14} w="38%" radius="sm" mt="xs" />
+      <div style={{ display: "flex", gap: "0.4rem", marginTop: "0.75rem" }}>
+        <CoreSkeleton h={22} w={34} radius="xl" />
+        <CoreSkeleton h={22} w={34} radius="xl" />
+        <CoreSkeleton h={22} w={34} radius="xl" />
+      </div>
     </Card>
   );
 }
@@ -433,7 +440,15 @@ export function TiendaPageSkeleton({ count = 8 }) {
   return (
     <div id="tienda-page" aria-busy="true">
       <Container size="xl" py="xl" pb={120}>
-        <CoreSkeleton h={38} w={160} radius="sm" mb="xl" />
+        <CoreSkeleton h={38} w={180} radius="sm" mb="sm" />
+        <CoreSkeleton h={18} w="min(100%, 480px)" radius="sm" mb="xl" />
+
+        <div className="content-toolbar" aria-hidden="true">
+          <div className="content-toolbar-row">
+            <CoreSkeleton h={38} w={240} radius="md" />
+            <CoreSkeleton h={36} w={260} radius="md" />
+          </div>
+        </div>
 
         <SimpleGrid cols={{ base: 1, xs: 2, md: 3, lg: 4 }} spacing="lg">
           {Array.from({ length: count }, (_, idx) => (
@@ -442,6 +457,79 @@ export function TiendaPageSkeleton({ count = 8 }) {
         </SimpleGrid>
       </Container>
     </div>
+  );
+}
+
+export function PostsPageSkeleton({ count = 6 }) {
+  return (
+    <section className="posts-feed-page" aria-busy="true">
+      <Container size="xl" py="xl" pb={120}>
+        <CoreSkeleton h={40} w={220} radius="sm" mb="sm" />
+        <CoreSkeleton h={18} w="min(100%, 520px)" radius="sm" mb="xl" />
+
+        <div className="content-toolbar" aria-hidden="true">
+          <div className="content-toolbar-row">
+            <CoreSkeleton h={38} w={280} radius="md" />
+            <CoreSkeleton h={36} w={280} radius="md" />
+          </div>
+          <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+            <CoreSkeleton h={24} w={74} radius="xl" />
+            <CoreSkeleton h={24} w={86} radius="xl" />
+            <CoreSkeleton h={24} w={68} radius="xl" />
+          </div>
+        </div>
+
+        <SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }} spacing="lg">
+          {Array.from({ length: count }, (_, idx) => (
+            <Card key={idx} withBorder radius="md" padding="md" aria-hidden="true">
+              <Card.Section>
+                <CoreSkeleton h={195} w="100%" radius={0} />
+              </Card.Section>
+              <div style={{ display: "flex", gap: "0.45rem", marginTop: "0.85rem" }}>
+                <CoreSkeleton h={20} w={92} radius="xl" />
+                <CoreSkeleton h={20} w={118} radius="xl" />
+              </div>
+              <CoreSkeleton h={22} w="82%" radius="sm" mt="sm" />
+              <CoreSkeleton h={14} w="60%" radius="sm" mt={6} />
+              <CoreSkeleton h={14} w="100%" radius="sm" mt="sm" />
+              <CoreSkeleton h={14} w="88%" radius="sm" mt={6} />
+            </Card>
+          ))}
+        </SimpleGrid>
+      </Container>
+    </section>
+  );
+}
+
+export function HemerotecaPageSkeleton({ count = 4 }) {
+  return (
+    <section id="hemeroteca-page" aria-busy="true">
+      <Container size="xl" py="xl" pb={120}>
+        <CoreSkeleton h={40} w={240} radius="sm" mb="sm" />
+        <CoreSkeleton h={18} w="min(100%, 500px)" radius="sm" mb="xl" />
+
+        <div className="content-toolbar" aria-hidden="true">
+          <div className="content-toolbar-row">
+            <CoreSkeleton h={38} w={240} radius="md" />
+            <CoreSkeleton h={36} w={280} radius="md" />
+          </div>
+        </div>
+
+        <SimpleGrid cols={{ base: 1, md: 2 }} spacing="xl">
+          {Array.from({ length: count }, (_, idx) => (
+            <Card key={idx} withBorder radius="md" padding="md" aria-hidden="true">
+              <Card.Section>
+                <CoreSkeleton h={300} w="100%" radius={0} />
+              </Card.Section>
+              <CoreSkeleton h={14} w={130} radius="sm" mt="md" />
+              <CoreSkeleton h={24} w="72%" radius="sm" mt="xs" />
+              <CoreSkeleton h={14} w="100%" radius="sm" mt="sm" />
+              <CoreSkeleton h={14} w="85%" radius="sm" mt={6} />
+            </Card>
+          ))}
+        </SimpleGrid>
+      </Container>
+    </section>
   );
 }
 

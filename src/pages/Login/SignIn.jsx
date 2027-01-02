@@ -1,10 +1,18 @@
 import { useEffect, useState } from "react";
-import { Container, PasswordInput, TextInput } from "@mantine/core";
-import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { IconArrowRight, IconKey, IconLogin, IconLogout, IconMail } from "@tabler/icons-react";
+import { Badge, Container, Group, PasswordInput, TextInput } from "@mantine/core";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import {
+  IconArrowRight,
+  IconKey,
+  IconLogin,
+  IconLogout,
+  IconMail,
+  IconShieldLock,
+} from "@tabler/icons-react";
 
 import TerminalTypingTitle from "../../components/Animaciones/TerminalTypingTitle";
 import Window from "../../components/ui/Window";
+import AccountDashboard from "./AccountDashboard";
 import {
   SignInFormSkeleton,
   getDevSlowDelay,
@@ -12,7 +20,7 @@ import {
 } from "../../common/Loading/Loading";
 import { useAuth } from "../../context/AuthContext";
 import { getSafeRedirect } from "../../utils/services/supabaseClient";
-import { T, useT } from "../../i18n/lang";
+import { T, msg, usePageTitle, useT } from "../../i18n/lang";
 import "./SignIn.css";
 
 const MIN_PASSWORD_LENGTH = 12;
@@ -25,6 +33,8 @@ export default function SignIn() {
   const {
     user,
     loading,
+    roles,
+    canAccessAdminPanel,
     recoveryMode,
     authLinkError,
     isConfigured,
@@ -35,11 +45,18 @@ export default function SignIn() {
     clearAuthLinkError,
   } = useAuth();
 
-  const redirectTarget = getSafeRedirect(searchParams.get("redirect"), "/");
+  const rawRedirect = searchParams.get("redirect");
+  const hasExplicitRedirect = Boolean(rawRedirect);
+  const redirectTarget = getSafeRedirect(rawRedirect, "/");
   const isInviteRoute = location.pathname === "/auth/callback";
   const isResetRoute = location.pathname === "/reset-password";
   const isCallbackRoute = isInviteRoute || isResetRoute;
   const showPasswordSetup = Boolean(user && !authLinkError && (recoveryMode || isCallbackRoute));
+  const showAccountView = Boolean(user && !showPasswordSetup);
+
+  usePageTitle(
+    showAccountView ? msg("Mi cuenta | CoreDumped") : msg("Iniciar sesión | CoreDumped")
+  );
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -179,228 +196,284 @@ export default function SignIn() {
   return (
     <section id="login-page">
       <Container size="xl" py="xl" pb={120}>
-        <div className="login-shell">
+        <div className={`login-shell${showAccountView ? " login-shell--account" : ""}`}>
           <TerminalTypingTitle>
-            {showPasswordSetup ? <T>Establecer contraseña</T> : <T>Iniciar sesión</T>}
+            {showPasswordSetup ? (
+              <T>Establecer contraseña</T>
+            ) : showAccountView ? (
+              <T>Mi cuenta</T>
+            ) : (
+              <T>Iniciar sesión</T>
+            )}
           </TerminalTypingTitle>
 
           <p className="lead intro">
-            <T>Accede con tu cuenta de Core Dumped para usar las herramientas internas de la asociación.</T>
+            {showAccountView ? (
+              <T>
+                Gestiona tu sesión, consulta tus inscripciones a actividades y revisa tus reservas de la Tienda.
+              </T>
+            ) : (
+              <T>
+                Accede con tu cuenta de Core Dumped para usar las herramientas internas de la asociación.
+              </T>
+            )}
           </p>
 
-          <Window title="auth@coredumped.es">
-            <div className="login-window-body">
-              {!isConfigured && (
-                <p className="login-error" role="alert">
-                  <T>El inicio de sesión no está configurado todavía en este entorno (falta VITE_SUPABASE_ANON_KEY).</T>
-                </p>
-              )}
-
-              {isAuthLoading ? (
-                <div aria-busy="true">
-                  {showAuthSkeleton && <SignInFormSkeleton />}
-                  <p className="login-meta" style={showAuthSkeleton ? { marginTop: 12 } : undefined}>
-                    <T>Comprobando sesión…</T>
+          <div className="account-windows-stack">
+            <Window title="auth@coredumped.es">
+              <div className="login-window-body">
+                {!isConfigured && (
+                  <p className="login-error" role="alert">
+                    <T>El inicio de sesión no está configurado todavía en este entorno (falta VITE_SUPABASE_ANON_KEY).</T>
                   </p>
-                </div>
-              ) : showPasswordSetup ? (
-                <form className="login-form" onSubmit={handlePasswordSetup} noValidate>
-                  <div className="login-session-box">
-                    <span className="login-session-label">
-                      <T>Cuenta verificada</T>
-                    </span>
-                    <span className="login-session-email">{user.email}</span>
-                  </div>
+                )}
 
-                  <PasswordInput
-                    label={t("Nueva contraseña (mín. 12 caracteres)")}
-                    placeholder="••••••••••••"
-                    autoComplete="new-password"
-                    required
-                    value={newPassword}
-                    onChange={(event) => setNewPassword(event.currentTarget.value)}
-                    classNames={{
-                      label: "login-field-label",
-                      input: "login-input",
-                    }}
-                  />
-
-                  <PasswordInput
-                    label={t("Repetir contraseña")}
-                    placeholder="••••••••••••"
-                    autoComplete="new-password"
-                    required
-                    value={confirmPassword}
-                    onChange={(event) => setConfirmPassword(event.currentTarget.value)}
-                    classNames={{
-                      label: "login-field-label",
-                      input: "login-input",
-                    }}
-                  />
-
-                  {error && (
-                    <p className="login-error" role="alert">
-                      {error}
+                {isAuthLoading ? (
+                  <div aria-busy="true">
+                    {showAuthSkeleton && <SignInFormSkeleton />}
+                    <p className="login-meta" style={showAuthSkeleton ? { marginTop: 12 } : undefined}>
+                      <T>Comprobando sesión…</T>
                     </p>
-                  )}
-
-                  <button
-                    type="submit"
-                    className="login-submit"
-                    disabled={submitting}
-                  >
-                    <IconKey size={16} stroke={1.5} aria-hidden="true" />
-                    <span>{submitting ? t("Guardando…") : t("Guardar contraseña")}</span>
-                  </button>
-                </form>
-              ) : user ? (
-                <>
-                  {displayError && (
-                    <p className="login-error" role="alert">
-                      {displayError}
-                    </p>
-                  )}
-
-                  <div className="login-session-box">
-                    <span className="login-session-label">
-                      <T>Sesión iniciada como</T>
-                    </span>
-                    <span className="login-session-email">{user.email}</span>
                   </div>
+                ) : showPasswordSetup ? (
+                  <form className="login-form" onSubmit={handlePasswordSetup} noValidate>
+                    <div className="login-session-box">
+                      <span className="login-session-label">
+                        <T>Cuenta verificada</T>
+                      </span>
+                      <span className="login-session-email">{user.email}</span>
+                    </div>
 
-                  <div className="login-actions">
+                    <PasswordInput
+                      label={t("Nueva contraseña (mín. 12 caracteres)")}
+                      placeholder="••••••••••••"
+                      autoComplete="new-password"
+                      required
+                      value={newPassword}
+                      onChange={(event) => setNewPassword(event.currentTarget.value)}
+                      classNames={{
+                        label: "login-field-label",
+                        input: "login-input",
+                      }}
+                    />
+
+                    <PasswordInput
+                      label={t("Repetir contraseña")}
+                      placeholder="••••••••••••"
+                      autoComplete="new-password"
+                      required
+                      value={confirmPassword}
+                      onChange={(event) => setConfirmPassword(event.currentTarget.value)}
+                      classNames={{
+                        label: "login-field-label",
+                        input: "login-input",
+                      }}
+                    />
+
+                    {error && (
+                      <p className="login-error" role="alert">
+                        {error}
+                      </p>
+                    )}
+
                     <button
-                      type="button"
+                      type="submit"
                       className="login-submit"
-                      style={{ width: "auto" }}
-                      onClick={goToTarget}
+                      disabled={submitting}
                     >
-                      <span>{t("Continuar")}</span>
-                      <IconArrowRight size={16} stroke={1.5} aria-hidden="true" />
+                      <IconKey size={16} stroke={1.5} aria-hidden="true" />
+                      <span>{submitting ? t("Guardando…") : t("Guardar contraseña")}</span>
+                    </button>
+                  </form>
+                ) : user ? (
+                  <>
+                    {displayError && (
+                      <p className="login-error" role="alert">
+                        {displayError}
+                      </p>
+                    )}
+
+                    <div className="login-session-box login-session-box--row">
+                      <div className="login-session-identity">
+                        <span className="login-session-label">
+                          <T>Sesión iniciada como</T>
+                        </span>
+                        <span className="login-session-email">{user.email}</span>
+                      </div>
+
+                      {Array.isArray(roles) && roles.length > 0 && (
+                        <Group gap={6} wrap="wrap">
+                          {roles.map((role) => (
+                            <Badge
+                              key={role}
+                              color={
+                                role === "admin"
+                                  ? "green"
+                                  : role === "editor"
+                                    ? "teal"
+                                    : "gray"
+                              }
+                              variant="light"
+                              size="sm"
+                            >
+                              {role}
+                            </Badge>
+                          ))}
+                        </Group>
+                      )}
+                    </div>
+
+                    <div className="login-actions">
+                      {hasExplicitRedirect && (
+                        <button
+                          type="button"
+                          className="login-submit"
+                          style={{ width: "auto" }}
+                          onClick={goToTarget}
+                        >
+                          <span>{t("Continuar")}</span>
+                          <IconArrowRight size={16} stroke={1.5} aria-hidden="true" />
+                        </button>
+                      )}
+
+                      {canAccessAdminPanel && (
+                        <Link
+                          to="/admin"
+                          className="login-secondary"
+                          style={{ textDecoration: "none" }}
+                        >
+                          <IconShieldLock size={16} stroke={1.5} aria-hidden="true" />
+                          <span>{t("Panel de administración")}</span>
+                        </Link>
+                      )}
+
+                      <button
+                        type="button"
+                        className="login-secondary"
+                        onClick={handleLogout}
+                      >
+                        <IconLogout size={16} stroke={1.5} aria-hidden="true" />
+                        <span>{t("Cerrar sesión")}</span>
+                      </button>
+                    </div>
+                  </>
+                ) : showResetForm ? (
+                  <form className="login-form" onSubmit={handleResetRequest} noValidate>
+                    <TextInput
+                      label={t("Correo electrónico")}
+                      placeholder="socio@coredumped.es"
+                      type="email"
+                      autoComplete="email"
+                      required
+                      value={email}
+                      onChange={(event) => setEmail(event.currentTarget.value)}
+                      classNames={{
+                        label: "login-field-label",
+                        input: "login-input",
+                      }}
+                    />
+
+                    {info && <p className="login-notice">{info}</p>}
+                    {displayError && (
+                      <p className="login-error" role="alert">
+                        {displayError}
+                      </p>
+                    )}
+
+                    <button
+                      type="submit"
+                      className="login-submit"
+                      disabled={submitting || !isConfigured || resetRequested}
+                    >
+                      <IconMail size={16} stroke={1.5} aria-hidden="true" />
+                      <span>{submitting ? t("Enviando…") : t("Enviar enlace de recuperación")}</span>
                     </button>
 
                     <button
                       type="button"
-                      className="login-secondary"
-                      onClick={handleLogout}
+                      className="login-text-btn"
+                      onClick={() => {
+                        setShowResetForm(false);
+                        setResetRequested(false);
+                        setError("");
+                        setInfo("");
+                        clearAuthLinkError();
+                      }}
                     >
-                      <IconLogout size={16} stroke={1.5} aria-hidden="true" />
-                      <span>{t("Cerrar sesión")}</span>
+                      {t("Volver al inicio de sesión")}
                     </button>
-                  </div>
-                </>
-              ) : showResetForm ? (
-                <form className="login-form" onSubmit={handleResetRequest} noValidate>
-                  <TextInput
-                    label={t("Correo electrónico")}
-                    placeholder="socio@coredumped.es"
-                    type="email"
-                    autoComplete="email"
-                    required
-                    value={email}
-                    onChange={(event) => setEmail(event.currentTarget.value)}
-                    classNames={{
-                      label: "login-field-label",
-                      input: "login-input",
-                    }}
-                  />
+                  </form>
+                ) : (
+                  <form className="login-form" onSubmit={handleSubmit} noValidate>
+                    <TextInput
+                      label={t("Correo electrónico")}
+                      placeholder="socio@coredumped.es"
+                      type="email"
+                      autoComplete="email"
+                      required
+                      value={email}
+                      onChange={(event) => setEmail(event.currentTarget.value)}
+                      classNames={{
+                        label: "login-field-label",
+                        input: "login-input",
+                      }}
+                    />
 
-                  {info && <p className="login-notice">{info}</p>}
-                  {displayError && (
-                    <p className="login-error" role="alert">
-                      {displayError}
+                    <PasswordInput
+                      label={t("Contraseña")}
+                      placeholder="••••••••••••"
+                      autoComplete="current-password"
+                      required
+                      value={password}
+                      onChange={(event) => setPassword(event.currentTarget.value)}
+                      classNames={{
+                        label: "login-field-label",
+                        input: "login-input",
+                      }}
+                    />
+
+                    {displayError && (
+                      <p className="login-error" role="alert">
+                        {displayError}
+                      </p>
+                    )}
+
+                    <button
+                      type="submit"
+                      className="login-submit"
+                      disabled={submitting || !isConfigured}
+                    >
+                      <IconLogin size={16} stroke={1.5} aria-hidden="true" />
+                      <span>{submitting ? t("Entrando…") : t("Iniciar sesión")}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      className="login-text-btn"
+                      onClick={() => {
+                        setShowResetForm(true);
+                        setError("");
+                        setInfo("");
+                        clearAuthLinkError();
+                      }}
+                    >
+                      {t("¿Has olvidado tu contraseña?")}
+                    </button>
+
+                    <p className="login-meta">
+                      <T>
+                        El registro público está cerrado. Si necesitas una cuenta, contacta con la junta.
+                      </T>
                     </p>
-                  )}
+                  </form>
+                )}
+              </div>
+            </Window>
 
-                  <button
-                    type="submit"
-                    className="login-submit"
-                    disabled={submitting || !isConfigured || resetRequested}
-                  >
-                    <IconMail size={16} stroke={1.5} aria-hidden="true" />
-                    <span>{submitting ? t("Enviando…") : t("Enviar enlace de recuperación")}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    className="login-text-btn"
-                    onClick={() => {
-                      setShowResetForm(false);
-                      setResetRequested(false);
-                      setError("");
-                      setInfo("");
-                      clearAuthLinkError();
-                    }}
-                  >
-                    {t("Volver al inicio de sesión")}
-                  </button>
-                </form>
-              ) : (
-                <form className="login-form" onSubmit={handleSubmit} noValidate>
-                  <TextInput
-                    label={t("Correo electrónico")}
-                    placeholder="socio@coredumped.es"
-                    type="email"
-                    autoComplete="email"
-                    required
-                    value={email}
-                    onChange={(event) => setEmail(event.currentTarget.value)}
-                    classNames={{
-                      label: "login-field-label",
-                      input: "login-input",
-                    }}
-                  />
-
-                  <PasswordInput
-                    label={t("Contraseña")}
-                    placeholder="••••••••••••"
-                    autoComplete="current-password"
-                    required
-                    value={password}
-                    onChange={(event) => setPassword(event.currentTarget.value)}
-                    classNames={{
-                      label: "login-field-label",
-                      input: "login-input",
-                    }}
-                  />
-
-                  {displayError && (
-                    <p className="login-error" role="alert">
-                      {displayError}
-                    </p>
-                  )}
-
-                  <button
-                    type="submit"
-                    className="login-submit"
-                    disabled={submitting || !isConfigured}
-                  >
-                    <IconLogin size={16} stroke={1.5} aria-hidden="true" />
-                    <span>{submitting ? t("Entrando…") : t("Iniciar sesión")}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    className="login-text-btn"
-                    onClick={() => {
-                      setShowResetForm(true);
-                      setError("");
-                      setInfo("");
-                      clearAuthLinkError();
-                    }}
-                  >
-                    {t("¿Has olvidado tu contraseña?")}
-                  </button>
-
-                  <p className="login-meta">
-                    <T>
-                      El registro público está cerrado. Si necesitas una cuenta, contacta con la junta.
-                    </T>
-                  </p>
-                </form>
-              )}
-            </div>
-          </Window>
+            {showAccountView && !isAuthLoading && (
+              <AccountDashboard user={user} />
+            )}
+          </div>
         </div>
       </Container>
     </section>

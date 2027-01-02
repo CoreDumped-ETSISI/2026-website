@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import { isSafeHttpUrl } from "../../utils/services/adminApi";
+import { isSafeHttpUrl } from "../../utils/contentHelpers";
 
 /**
  * Renderiza Markdown básico a nodos React puros (sin dangerouslySetInnerHTML,

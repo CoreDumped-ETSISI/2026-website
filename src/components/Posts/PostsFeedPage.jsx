@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { Alert, Button, Container, Group, Text, TextInput } from "@mantine/core";
+import { ActionIcon, Alert, Button, Container, Group, Text, TextInput } from "@mantine/core";
 import {
   IconAlertCircle,
+  IconCheck,
   IconLogin,
   IconRefresh,
   IconRotateClockwise,
   IconSearch,
+  IconX,
 } from "@tabler/icons-react";
 
 import TerminalTypingTitle from "../Animaciones/TerminalTypingTitle";
@@ -64,7 +66,7 @@ export default function PostsFeedPage({ category = "blog", basePath = "blog" }) 
 
   const [activeView, setActiveView] = useState("all");
   const [search, setSearch] = useState("");
-  const [selectedTag, setSelectedTag] = useState(null);
+  const [selectedTags, setSelectedTags] = useState([]);
 
   const [actionBusy, setActionBusy] = useState(false);
   const [actionError, setActionError] = useState("");
@@ -142,7 +144,10 @@ export default function PostsFeedPage({ category = "blog", basePath = "blog" }) 
       ) {
         return false;
       }
-      if (selectedTag && !(post.tags || []).includes(selectedTag)) {
+      if (
+        selectedTags.length > 0 &&
+        !selectedTags.every((tag) => (post.tags || []).includes(tag))
+      ) {
         return false;
       }
       if (!query) return true;
@@ -161,7 +166,7 @@ export default function PostsFeedPage({ category = "blog", basePath = "blog" }) 
 
       return haystack.includes(query);
     });
-  }, [posts, activeView, registeredIds, selectedTag, search, lang]);
+  }, [posts, activeView, registeredIds, selectedTags, search, lang]);
 
   const selectedPost = useMemo(() => {
     if (!slug) return null;
@@ -171,13 +176,19 @@ export default function PostsFeedPage({ category = "blog", basePath = "blog" }) 
   const slugNotFound = Boolean(slug && !loading && !error && !selectedPost);
 
   const hasActiveFilters = Boolean(
-    search.trim() || selectedTag || activeView !== "all"
+    search.trim() || selectedTags.length > 0 || activeView !== "all"
   );
+
+  const toggleTag = (tag) => {
+    setSelectedTags((prev) =>
+      prev.includes(tag) ? prev.filter((item) => item !== tag) : [...prev, tag]
+    );
+  };
 
   const resetFilters = () => {
     setActiveView("all");
     setSearch("");
-    setSelectedTag(null);
+    setSelectedTags([]);
   };
 
   const openPostModal = (post) => {
@@ -363,41 +374,112 @@ export default function PostsFeedPage({ category = "blog", basePath = "blog" }) 
                   onChange={(e) => setSearch(e.currentTarget.value)}
                   placeholder={t("Buscar por título, tema o aula...")}
                   leftSection={<IconSearch size={15} stroke={1.6} />}
-                  classNames={{ input: "content-search-input" }}
+                  rightSection={
+                    search.trim() ? (
+                      <ActionIcon
+                        size="sm"
+                        variant="subtle"
+                        color="gray"
+                        aria-label={t("Limpiar búsqueda")}
+                        onClick={() => setSearch("")}
+                      >
+                        <IconX size={14} />
+                      </ActionIcon>
+                    ) : null
+                  }
+                  classNames={{
+                    input: `content-search-input${search.trim() ? " content-search-input--active" : ""}`,
+                  }}
                   style={{ flex: "1 1 240px", maxWidth: 360 }}
                   aria-label={t("Buscar publicaciones")}
                 />
               </div>
 
               {allTags.length > 0 && (
-                <div className="posts-tags-bar">
+                <div className="posts-tags-bar" role="group" aria-label={t("Filtrar por etiquetas")}>
                   {allTags.map((tag) => {
-                    const active = selectedTag === tag;
+                    const active = selectedTags.includes(tag);
                     return (
                       <button
                         key={tag}
                         type="button"
                         className={`admin-tag-chip admin-tag-chip--interactive${active ? " admin-tag-chip--active" : ""}`}
-                        onClick={() => setSelectedTag(active ? null : tag)}
+                        onClick={() => toggleTag(tag)}
                         aria-pressed={active}
                       >
-                        <span className="admin-tag-dot" aria-hidden="true" />
-                        {tag}
+                        {active ? (
+                          <IconCheck size={12} stroke={2.6} aria-hidden="true" />
+                        ) : (
+                          <span className="admin-tag-dot" aria-hidden="true" />
+                        )}
+                        <span>{tag}</span>
+                        {active && <IconX size={11} stroke={2.4} aria-hidden="true" />}
                       </button>
                     );
                   })}
+                </div>
+              )}
 
-                  {hasActiveFilters && (
+              {hasActiveFilters && (
+                <div className="posts-active-filters-bar">
+                  <div className="posts-active-filters-list">
+                    <Text size="xs" c="dimmed" ff="monospace">
+                      {t("Filtros activos")}:
+                    </Text>
+
+                    {activeView !== "all" && (
+                      <button
+                        type="button"
+                        className="posts-active-filter-pill"
+                        onClick={() => setActiveView("all")}
+                      >
+                        <span>
+                          {activeView === "open"
+                            ? t("Con inscripción abierta")
+                            : t("Mis inscripciones")}
+                        </span>
+                        <IconX size={12} aria-hidden="true" />
+                      </button>
+                    )}
+
+                    {selectedTags.map((tag) => (
+                      <button
+                        key={`active-${tag}`}
+                        type="button"
+                        className="posts-active-filter-pill"
+                        onClick={() => toggleTag(tag)}
+                      >
+                        <span>#{tag}</span>
+                        <IconX size={12} aria-hidden="true" />
+                      </button>
+                    ))}
+
+                    {search.trim() && (
+                      <button
+                        type="button"
+                        className="posts-active-filter-pill"
+                        onClick={() => setSearch("")}
+                      >
+                        <span>&ldquo;{search.trim()}&rdquo;</span>
+                        <IconX size={12} aria-hidden="true" />
+                      </button>
+                    )}
+                  </div>
+
+                  <Group gap="sm" wrap="wrap">
+                    <Text size="xs" c="dimmed" ff="monospace">
+                      {filteredPosts.length} / {posts.length}
+                    </Text>
                     <Button
                       size="compact-xs"
-                      variant="subtle"
-                      color="gray"
+                      variant="light"
+                      color="green"
                       leftSection={<IconRotateClockwise size={13} />}
                       onClick={resetFilters}
                     >
                       {t("Limpiar filtros")}
                     </Button>
-                  )}
+                  </Group>
                 </div>
               )}
             </div>
@@ -445,6 +527,7 @@ export default function PostsFeedPage({ category = "blog", basePath = "blog" }) 
                   <PostCard
                     key={post.id}
                     post={post}
+                    activeTags={selectedTags}
                     isRegistered={Boolean(
                       post.activity?.id && registeredIds.has(post.activity.id)
                     )}

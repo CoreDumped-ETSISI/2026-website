@@ -228,27 +228,17 @@ export default function HemerotecaModal({ post, opened, onClose }) {
             )}
 
             <div className="post-modal-actions">
-              {photos.length > 1 ? (
-                <Text size="xs" c="dimmed" ff="monospace">
-                  ← / → · {t("Touchpad")}
-                </Text>
-              ) : (
-                <span />
-              )}
-
-              <Group gap="xs" wrap="wrap">
-                <Button
-                  size="xs"
-                  variant="default"
-                  leftSection={copied ? <IconCheck size={14} /> : <IconCopy size={14} />}
-                  onClick={handleCopyLink}
-                >
-                  {copied ? t("Enlace copiado") : t("Copiar enlace")}
-                </Button>
-                <Button size="xs" variant="subtle" color="gray" onClick={onClose}>
-                  {t("Cerrar")}
-                </Button>
-              </Group>
+              <Button
+                size="xs"
+                variant="default"
+                leftSection={copied ? <IconCheck size={14} /> : <IconCopy size={14} />}
+                onClick={handleCopyLink}
+              >
+                {copied ? t("Enlace copiado") : t("Copiar enlace")}
+              </Button>
+              <Button size="xs" variant="subtle" color="gray" onClick={onClose}>
+                {t("Cerrar")}
+              </Button>
             </div>
           </div>
         </div>

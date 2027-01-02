@@ -579,19 +579,38 @@
 }
 
 .admin-tag-chip--interactive {
+    padding: 0.24rem 0.65rem;
+    background: var(--surface-2);
+    color: var(--text-muted);
     cursor: pointer;
-    transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+    transition:
+        border-color 0.15s ease,
+        background-color 0.15s ease,
+        color 0.15s ease,
+        box-shadow 0.15s ease;
 }
 
 .admin-tag-chip--interactive:hover {
     border-color: var(--accent);
-    color: var(--accent);
+    color: var(--text);
 }
 
-.admin-tag-chip--active {
+.admin-tag-chip.admin-tag-chip--active {
     border-color: var(--accent);
-    background: color-mix(in srgb, var(--accent) 16%, var(--surface));
-    color: var(--accent);
+    background: var(--accent);
+    color: var(--accent-contrast);
+    font-weight: 700;
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 28%, transparent);
+}
+
+.admin-tag-chip.admin-tag-chip--active:hover {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+    color: var(--accent-contrast);
+}
+
+.admin-tag-chip.admin-tag-chip--active .admin-tag-dot {
+    background: var(--accent-contrast);
 }
 
 .admin-tag-dot {
@@ -766,6 +785,11 @@
 
 .content-search-input:focus {
     border-color: var(--accent) !important;
+}
+
+.content-search-input--active {
+    border-color: var(--accent) !important;
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent);
 }
 
 /* ---------- Animaciones y móvil ---------- */

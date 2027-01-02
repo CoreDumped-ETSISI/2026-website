@@ -60,7 +60,7 @@ export default function HemerotecaCard({ post, onOpen, modalOpen = false }) {
         className="hemeroteca-carousel-shell"
         tabIndex={photos.length > 1 ? 0 : undefined}
         onKeyDown={handleKeyDown}
-        aria-label={photos.length > 1 ? `${title} (${t("Usa las flechas izquierda y derecha para cambiar de foto")})` : title}
+        aria-label={title}
       >
         {photos.length > 1 && (
           <span className="hemeroteca-carousel-counter" aria-live="polite">

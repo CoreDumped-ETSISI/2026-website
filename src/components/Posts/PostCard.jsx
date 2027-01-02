@@ -63,7 +63,12 @@ function getSeatBadgeState(activity, seatInfo, t) {
   };
 }
 
-export default function PostCard({ post, isRegistered = false, onOpen }) {
+export default function PostCard({
+  post,
+  activeTags = [],
+  isRegistered = false,
+  onOpen,
+}) {
   const { lang, t } = useLang();
 
   const title = getLocalizedField(post, "title", lang);
@@ -172,12 +177,18 @@ export default function PostCard({ post, isRegistered = false, onOpen }) {
 
         {Array.isArray(post.tags) && post.tags.length > 0 && (
           <Group gap={6} mt={2}>
-            {post.tags.slice(0, 4).map((tag) => (
-              <span key={tag} className="admin-tag-chip">
-                <span className="admin-tag-dot" aria-hidden="true" />
-                {tag}
-              </span>
-            ))}
+            {post.tags.slice(0, 4).map((tag) => {
+              const isMatched = activeTags.includes(tag);
+              return (
+                <span
+                  key={tag}
+                  className={`admin-tag-chip${isMatched ? " admin-tag-chip--active" : ""}`}
+                >
+                  <span className="admin-tag-dot" aria-hidden="true" />
+                  {tag}
+                </span>
+              );
+            })}
             {post.tags.length > 4 && (
               <Text size="xs" c="dimmed" ff="monospace">
                 +{post.tags.length - 4}

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Carousel } from "@mantine/carousel";
 import { Badge, Button, Group } from "@mantine/core";
 import {
@@ -16,10 +16,14 @@ import {
   getPublicMediaUrl,
   isSafeHttpUrl,
 } from "../../utils/contentHelpers";
+import { useCarouselControls } from "./useCarouselControls";
 
-export default function HemerotecaCard({ post, onOpen }) {
+export default function HemerotecaCard({ post, onOpen, modalOpen = false }) {
   const { lang, t } = useLang();
+  const [embla, setEmbla] = useState(null);
   const [activeSlide, setActiveSlide] = useState(0);
+  const [isHovered, setIsHovered] = useState(false);
+  const stageRef = useRef(null);
 
   const photos = post.photos || [];
   const title = getLocalizedField(post, "title", lang);
@@ -28,8 +32,19 @@ export default function HemerotecaCard({ post, onOpen }) {
   const displayDate = post.event_date || post.published_at;
   const activePhoto = photos[activeSlide] || photos[0] || null;
 
+  const { handleKeyDown } = useCarouselControls({
+    embla,
+    count: photos.length,
+    stageRef,
+    listenGlobalKeys: isHovered && !modalOpen,
+  });
+
   return (
-    <article className="hemeroteca-card">
+    <article
+      className="hemeroteca-card"
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+    >
       <div className="hemeroteca-card-header">
         <span className="hemeroteca-card-date">
           <IconCalendar size={14} stroke={1.7} aria-hidden="true" />
@@ -40,7 +55,13 @@ export default function HemerotecaCard({ post, onOpen }) {
         </Badge>
       </div>
 
-      <div className="hemeroteca-carousel-shell">
+      <div
+        ref={stageRef}
+        className="hemeroteca-carousel-shell"
+        tabIndex={photos.length > 1 ? 0 : undefined}
+        onKeyDown={handleKeyDown}
+        aria-label={photos.length > 1 ? `${title} (${t("Usa las flechas izquierda y derecha para cambiar de foto")})` : title}
+      >
         {photos.length > 1 && (
           <span className="hemeroteca-carousel-counter" aria-live="polite">
             {activeSlide + 1} / {photos.length}
@@ -49,6 +70,7 @@ export default function HemerotecaCard({ post, onOpen }) {
 
         {photos.length > 0 ? (
           <Carousel
+            getEmblaApi={setEmbla}
             withIndicators={photos.length > 1}
             withControls={photos.length > 1}
             loop={false}
@@ -74,6 +96,10 @@ export default function HemerotecaCard({ post, onOpen }) {
                     aria-label={title}
                     onClick={() => onOpen?.(post)}
                     onKeyDown={(e) => {
+                      if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+                        handleKeyDown(e);
+                        return;
+                      }
                       if (e.key === "Enter" || e.key === " ") {
                         e.preventDefault();
                         onOpen?.(post);

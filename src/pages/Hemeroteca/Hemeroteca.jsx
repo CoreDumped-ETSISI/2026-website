@@ -255,7 +255,12 @@ export default function Hemeroteca() {
             ) : (
               <div className="hemeroteca-grid">
                 {filteredPosts.map((post) => (
-                  <HemerotecaCard key={post.id} post={post} onOpen={openModal} />
+                  <HemerotecaCard
+                    key={post.id}
+                    post={post}
+                    onOpen={openModal}
+                    modalOpen={Boolean(selectedPost)}
+                  />
                 ))}
               </div>
             )}

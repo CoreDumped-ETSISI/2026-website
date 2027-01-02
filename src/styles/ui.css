@@ -642,6 +642,29 @@
     flex-direction: column;
 }
 
+.content-modal-window--viewport {
+    width: 90dvw;
+    height: 90dvh;
+    max-width: 90dvw;
+    max-height: 90dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.content-modal-window--viewport .window-bar {
+    flex-shrink: 0;
+}
+
+@media (max-width: 55.99em) {
+    .content-modal-window--viewport {
+        width: 94dvw;
+        height: 92dvh;
+        max-width: 94dvw;
+        max-height: 92dvh;
+    }
+}
+
 .content-modal-close {
     display: inline-flex;
     align-items: center;
